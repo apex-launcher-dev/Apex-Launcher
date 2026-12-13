@@ -62,6 +62,13 @@ object LiquidGlassTokens {
     const val SELECTED_PILL_ALPHA_DARK: Float = 0.20f
     const val SELECTED_PILL_ALPHA_LIGHT: Float = 0.16f
     const val CROP_GRID_ALPHA: Float = 0.28f
+    const val FLOATING_CHIP_ALPHA: Float = 0.56f
+    const val HERO_LEFT_SCRIM_START_ALPHA: Float = 0.76f
+    const val HERO_LEFT_SCRIM_MID_ALPHA: Float = 0.40f
+    const val HERO_LEFT_SCRIM_END_ALPHA: Float = 0.06f
+    const val BENTO_HERO_WEIGHT: Float = 1.42f
+    const val BENTO_SIDE_WEIGHT: Float = 1.0f
+    const val BENTO_TELEMETRY_WEIGHT: Float = 1.25f
 
     const val AMBIENT_PRIMARY_ORB_DARK: Float = 0.22f
     const val AMBIENT_TERTIARY_ORB_DARK: Float = 0.16f

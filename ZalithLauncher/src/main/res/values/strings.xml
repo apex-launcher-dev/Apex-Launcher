@@ -3431,6 +3431,9 @@
     <string name="apex_showcase_mode_fit">Fit Full</string>
     <string name="apex_showcase_zoom_label">Zoom</string>
     <string name="apex_showcase_hide_cd">Hide right widget</string>
+    <string name="apex_home_welcome_back">Welcome back,</string>
+    <string name="apex_home_version_card_title">Minecraft version</string>
+    <string name="apex_home_account_card_title">Account</string>
     <string name="settings_launcher_home_right_widget_title">Home top-right widget</string>
     <string name="settings_launcher_home_right_widget_summary">Choose between Custom Photo, Discord News, or Hidden to keep your wallpaper clear</string>
     <string name="settings_launcher_home_right_widget_photo">Custom Photo</string>

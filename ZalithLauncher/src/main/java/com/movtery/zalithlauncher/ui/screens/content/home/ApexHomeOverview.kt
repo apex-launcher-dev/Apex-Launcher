@@ -41,6 +41,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
@@ -185,6 +186,7 @@ fun ApexHomeOverview(
                 modifier = Modifier.fillMaxWidth(),
                 verticalArrangement = Arrangement.spacedBy(sectionGap)
             ) {
+                // Top Row: 60/40 asymmetrical bento (Hero Welcome Banner + Play/Launch Card)
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -192,21 +194,63 @@ fun ApexHomeOverview(
                     horizontalArrangement = Arrangement.spacedBy(sectionGap),
                     verticalAlignment = Alignment.Top
                 ) {
-                    HeroLaunchCard(
+                    HeroBannerCard(
                         account = account,
                         profileState = profileState,
                         version = version,
-                        isRefreshingVersion = isRefreshingVersion,
                         gpuInfo = gpuInfo,
+                        compactMode = isCompactHeight,
+                        onSelectVersionClick = onSelectVersionClick,
+                        onGpuSettingsClick = onGpuSettingsClick,
+                        modifier = Modifier
+                            .weight(LiquidGlassTokens.BENTO_HERO_WEIGHT)
+                            .fillMaxHeight()
+                    )
+
+                    PlayVersionCard(
+                        version = version,
+                        isRefreshingVersion = isRefreshingVersion,
                         compactMode = isCompactHeight,
                         onLaunchGame = onLaunchGame,
                         onSelectVersionClick = onSelectVersionClick,
                         onVersionSettingsClick = onVersionSettingsClick,
-                        onAccountClick = onAccountClick,
-                        onGpuSettingsClick = onGpuSettingsClick,
                         onDownloadClick = onDownloadClick,
                         modifier = Modifier
-                            .weight(HALF_ROW_WEIGHT)
+                            .weight(LiquidGlassTokens.BENTO_SIDE_WEIGHT)
+                            .fillMaxHeight()
+                    )
+                }
+
+                // Bottom Row: 3-column fluid bento (System Monitor + Account + Pure Photo Card)
+                val bottomMinHeight = if (isCompactHeight) {
+                    MaterialTheme.spacing.bentoBottomCompactHeight
+                } else {
+                    MaterialTheme.spacing.bentoBottomMinHeight
+                }
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(IntrinsicSize.Max)
+                        .heightIn(min = bottomMinHeight),
+                    horizontalArrangement = Arrangement.spacedBy(sectionGap),
+                    verticalAlignment = Alignment.Top
+                ) {
+                    if (showTelemetry) {
+                        SystemTelemetryCard(
+                            compactMode = isCompactHeight,
+                            modifier = Modifier
+                                .weight(LiquidGlassTokens.BENTO_TELEMETRY_WEIGHT)
+                                .fillMaxHeight()
+                        )
+                    }
+
+                    AccountProfileCard(
+                        account = account,
+                        profileState = profileState,
+                        compactMode = isCompactHeight,
+                        onAccountClick = onAccountClick,
+                        modifier = Modifier
+                            .weight(LiquidGlassTokens.BENTO_SIDE_WEIGHT)
                             .fillMaxHeight()
                     )
 
@@ -219,7 +263,7 @@ fun ApexHomeOverview(
                                     LauncherSettings.homeRightWidgetMode.save(HomeRightWidgetMode.HIDDEN)
                                 },
                                 modifier = Modifier
-                                    .weight(HALF_ROW_WEIGHT)
+                                    .weight(LiquidGlassTokens.BENTO_SIDE_WEIGHT)
                                     .fillMaxHeight()
                             )
                         }
@@ -231,41 +275,21 @@ fun ApexHomeOverview(
                                 onOpenLink = onOpenLink,
                                 compactMode = isCompactHeight,
                                 modifier = Modifier
-                                    .weight(HALF_ROW_WEIGHT)
+                                    .weight(LiquidGlassTokens.BENTO_SIDE_WEIGHT)
                                     .fillMaxHeight()
                             )
                         }
                         HomeRightWidgetMode.HIDDEN -> {
-                            Spacer(modifier = Modifier.weight(HALF_ROW_WEIGHT))
+                            Spacer(modifier = Modifier.weight(LiquidGlassTokens.BENTO_SIDE_WEIGHT))
                         }
                     }
                 }
 
-                if (showTelemetry || showMedia) {
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(IntrinsicSize.Max),
-                        horizontalArrangement = Arrangement.spacedBy(sectionGap),
-                        verticalAlignment = Alignment.Top
-                    ) {
-                        if (showTelemetry) {
-                            SystemTelemetryCard(
-                                compactMode = isCompactHeight,
-                                modifier = Modifier
-                                    .weight(HALF_ROW_WEIGHT)
-                                    .fillMaxHeight()
-                            )
-                        }
-                        if (showMedia) {
-                            NowPlayingMediaCard(
-                                compactMode = isCompactHeight,
-                                modifier = Modifier
-                                    .weight(HALF_ROW_WEIGHT)
-                                    .fillMaxHeight()
-                            )
-                        }
-                    }
+                if (showMedia) {
+                    NowPlayingMediaCard(
+                        compactMode = isCompactHeight,
+                        modifier = Modifier.fillMaxWidth()
+                    )
                 }
             }
         } else {
@@ -273,26 +297,30 @@ fun ApexHomeOverview(
                 modifier = Modifier.fillMaxWidth(),
                 verticalArrangement = Arrangement.spacedBy(sectionGap)
             ) {
-                HeroLaunchCard(
+                HeroBannerCard(
                     account = account,
                     profileState = profileState,
                     version = version,
-                    isRefreshingVersion = isRefreshingVersion,
                     gpuInfo = gpuInfo,
+                    compactMode = isCompactHeight,
+                    onSelectVersionClick = onSelectVersionClick,
+                    onGpuSettingsClick = onGpuSettingsClick
+                )
+                PlayVersionCard(
+                    version = version,
+                    isRefreshingVersion = isRefreshingVersion,
                     compactMode = isCompactHeight,
                     onLaunchGame = onLaunchGame,
                     onSelectVersionClick = onSelectVersionClick,
                     onVersionSettingsClick = onVersionSettingsClick,
-                    onAccountClick = onAccountClick,
-                    onGpuSettingsClick = onGpuSettingsClick,
                     onDownloadClick = onDownloadClick
                 )
-                if (showTelemetry) {
-                    SystemTelemetryCard(compactMode = isCompactHeight)
-                }
-                if (showMedia) {
-                    NowPlayingMediaCard(compactMode = isCompactHeight)
-                }
+                AccountProfileCard(
+                    account = account,
+                    profileState = profileState,
+                    compactMode = isCompactHeight,
+                    onAccountClick = onAccountClick
+                )
                 when (rightWidgetMode) {
                     HomeRightWidgetMode.CUSTOM_PHOTO -> {
                         CustomShowcaseCard(
@@ -314,25 +342,26 @@ fun ApexHomeOverview(
                     }
                     HomeRightWidgetMode.HIDDEN -> Unit
                 }
+                if (showTelemetry) {
+                    SystemTelemetryCard(compactMode = isCompactHeight)
+                }
+                if (showMedia) {
+                    NowPlayingMediaCard(compactMode = isCompactHeight)
+                }
             }
         }
     }
 }
 
 @Composable
-private fun HeroLaunchCard(
+private fun HeroBannerCard(
     account: Account?,
     profileState: ApexProfileState,
     version: Version?,
-    isRefreshingVersion: Boolean,
     gpuInfo: GpuInfo?,
     compactMode: Boolean,
-    onLaunchGame: (Version?) -> Unit,
     onSelectVersionClick: () -> Unit,
-    onVersionSettingsClick: () -> Unit,
-    onAccountClick: () -> Unit,
     onGpuSettingsClick: () -> Unit,
-    onDownloadClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val context = LocalContext.current
@@ -401,13 +430,16 @@ private fun HeroLaunchCard(
                         modifier = Modifier
                             .matchParentSize()
                             .background(
-                                Brush.verticalGradient(
+                                Brush.horizontalGradient(
                                     colors = listOf(
-                                        MaterialTheme.colorScheme.surfaceContainerLow.copy(
-                                            alpha = LiquidGlassTokens.HERO_SCRIM_TOP_ALPHA
+                                        LiquidGlassTokens.NeutralGlassDark.copy(
+                                            alpha = LiquidGlassTokens.HERO_LEFT_SCRIM_START_ALPHA
                                         ),
-                                        MaterialTheme.colorScheme.surfaceContainerLow.copy(
-                                            alpha = LiquidGlassTokens.HERO_SCRIM_BOTTOM_ALPHA
+                                        LiquidGlassTokens.NeutralGlassDark.copy(
+                                            alpha = LiquidGlassTokens.HERO_LEFT_SCRIM_MID_ALPHA
+                                        ),
+                                        LiquidGlassTokens.NeutralGlassDark.copy(
+                                            alpha = LiquidGlassTokens.HERO_LEFT_SCRIM_END_ALPHA
                                         )
                                     )
                                 )
@@ -424,27 +456,501 @@ private fun HeroLaunchCard(
             ) {
                 Column(
                     modifier = Modifier.fillMaxWidth(),
-                    verticalArrangement = Arrangement.spacedBy(contentSpacing)
+                    verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.xs)
                 ) {
+                    Text(
+                        text = stringResource(R.string.apex_home_welcome_back),
+                        style = MaterialTheme.typography.labelLarge,
+                        color = MaterialTheme.colorScheme.onSurface.copy(
+                            alpha = LiquidGlassTokens.SECONDARY_TEXT_ALPHA
+                        ),
+                        maxLines = 1
+                    )
+                    val headline = account?.username
+                        ?: profileState.googleProfile?.displayName
+                        ?: "Apex Launcher"
+                    Text(
+                        text = headline,
+                        style = if (compactMode) {
+                            MaterialTheme.typography.headlineSmall
+                        } else {
+                            MaterialTheme.typography.headlineMedium
+                        },
+                        color = MaterialTheme.colorScheme.onSurface,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+
                     Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .guideNode(
-                                key = GuideKeys.Main.Step.Account,
-                                holeShape = MaterialTheme.shapes.large,
-                                preferSide = GuideSide.Below
-                            )
-                            .clickable(onClick = onAccountClick),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.md)
+                        modifier = Modifier.padding(top = MaterialTheme.spacing.xs),
+                        horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.xs),
+                        verticalAlignment = Alignment.CenterVertically
                     ) {
+                        if (version != null && version.isValid()) {
+                            Surface(
+                                shape = CircleShape,
+                                color = subSurfaceColor,
+                                border = recessedBorder,
+                                onClick = onSelectVersionClick
+                            ) {
+                                Text(
+                                    text = version.getVersionName(),
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = MaterialTheme.colorScheme.onSurface,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                    modifier = Modifier.padding(
+                                        horizontal = MaterialTheme.spacing.md,
+                                        vertical = MaterialTheme.spacing.xs
+                                    )
+                                )
+                            }
+                        }
+                        gpuInfo?.let { gpu ->
+                            val badgeLabel = if (gpu.isMali) {
+                                gpu.rendererRaw.ifBlank { gpu.maliArchitecture.displayName }
+                            } else {
+                                gpu.vendor.displayName
+                            }
+                            Surface(
+                                shape = CircleShape,
+                                color = subSurfaceColor,
+                                border = recessedBorder,
+                                onClick = onGpuSettingsClick
+                            ) {
+                                Text(
+                                    text = badgeLabel,
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = MaterialTheme.colorScheme.primary,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                    modifier = Modifier.padding(
+                                        horizontal = MaterialTheme.spacing.md,
+                                        vertical = MaterialTheme.spacing.xs
+                                    )
+                                )
+                            }
+                        }
+                    }
+                }
+
+                Spacer(modifier = Modifier.height(contentSpacing))
+
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.sm)
+                ) {
+                    val gpuActionLabel = if (gpuInfo?.isMali == true) {
+                        stringResource(R.string.apex_home_chip_mali_tuning)
+                    } else {
+                        stringResource(R.string.settings_tab_renderer)
+                    }
+                    Surface(
+                        onClick = onGpuSettingsClick,
+                        shape = CircleShape,
+                        color = subSurfaceColor,
+                        contentColor = MaterialTheme.colorScheme.onSurface,
+                        border = recessedBorder,
+                        modifier = Modifier
+                            .height(MaterialTheme.spacing.floatingIconSize)
+                            .guideNode(
+                                key = GuideKeys.Main.Step.CardTip,
+                                holeShape = CircleShape,
+                                preferSide = GuideSide.Above
+                            )
+                    ) {
+                        Row(
+                            modifier = Modifier.padding(horizontal = MaterialTheme.spacing.md),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.xs)
+                        ) {
+                            Icon(
+                                painter = painterResource(R.drawable.ic_video_settings),
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.primary,
+                                modifier = Modifier.size(MaterialTheme.spacing.iconSm)
+                            )
+                            Text(
+                                text = gpuActionLabel,
+                                style = MaterialTheme.typography.labelMedium,
+                                maxLines = 1
+                            )
+                        }
+                    }
+
+                    Surface(
+                        shape = CircleShape,
+                        color = subSurfaceColor,
+                        border = recessedBorder,
+                        modifier = Modifier.size(MaterialTheme.spacing.floatingIconSize),
+                        onClick = {
+                            heroPhotoPicker.launch(
+                                PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
+                            )
+                        }
+                    ) {
+                        Box(contentAlignment = Alignment.Center) {
+                            Icon(
+                                painter = painterResource(R.drawable.ic_image_outlined),
+                                contentDescription = stringResource(R.string.apex_home_hero_pick_photo_cd),
+                                tint = MaterialTheme.colorScheme.onSurface,
+                                modifier = Modifier.size(MaterialTheme.spacing.iconSm)
+                            )
+                        }
+                    }
+
+                    if (profileState.customHeroPath != null) {
+                        Surface(
+                            shape = CircleShape,
+                            color = subSurfaceColor,
+                            border = recessedBorder,
+                            modifier = Modifier.size(MaterialTheme.spacing.floatingIconSize),
+                            onClick = { ApexProfileManager.clearCustomHero() }
+                        ) {
+                            Box(contentAlignment = Alignment.Center) {
+                                Icon(
+                                    painter = painterResource(R.drawable.ic_delete_outlined),
+                                    contentDescription = stringResource(R.string.apex_home_hero_clear_photo_cd),
+                                    tint = MaterialTheme.colorScheme.error,
+                                    modifier = Modifier.size(MaterialTheme.spacing.iconSm)
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun PlayVersionCard(
+    version: Version?,
+    isRefreshingVersion: Boolean,
+    compactMode: Boolean,
+    onLaunchGame: (Version?) -> Unit,
+    onSelectVersionClick: () -> Unit,
+    onVersionSettingsClick: () -> Unit,
+    onDownloadClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val cardContainerColor = liquidGlassContainerColor(
+        baseColor = MaterialTheme.colorScheme.surfaceContainerHigh
+    )
+    val subSurfaceColor = liquidGlassContainerColor(
+        baseColor = MaterialTheme.colorScheme.surfaceContainerLow,
+        isSubSurface = true
+    )
+    val recessedBorder = rememberRecessedGlassBorder()
+    val ctaHeight = if (compactMode) {
+        MaterialTheme.spacing.hero
+    } else {
+        MaterialTheme.spacing.actionHeight
+    }
+
+    Surface(
+        modifier = modifier
+            .fillMaxWidth()
+            .liquidGlassSurface(
+                shape = MaterialTheme.shapes.extraLarge,
+                containerColor = cardContainerColor,
+                accentGlowColor = MaterialTheme.colorScheme.primary.copy(
+                    alpha = LiquidGlassTokens.MEDIA_TINT_ALPHA
+                )
+            ),
+        shape = MaterialTheme.shapes.extraLarge,
+        color = Color.Transparent,
+        contentColor = MaterialTheme.colorScheme.onSurface
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(if (compactMode) MaterialTheme.spacing.md else MaterialTheme.spacing.lg),
+            verticalArrangement = Arrangement.SpaceBetween
+        ) {
+            Column(
+                modifier = Modifier.fillMaxWidth(),
+                verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.sm)
+            ) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.xs)
+                ) {
+                    Icon(
+                        painter = painterResource(R.drawable.ic_dashboard_outlined),
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.size(MaterialTheme.spacing.iconSm)
+                    )
+                    Text(
+                        text = stringResource(R.string.apex_home_version_card_title),
+                        style = MaterialTheme.typography.labelLarge,
+                        color = MaterialTheme.colorScheme.onSurface.copy(
+                            alpha = LiquidGlassTokens.SECONDARY_TEXT_ALPHA
+                        ),
+                        maxLines = 1
+                    )
+                }
+
+                Surface(
+                    shape = MaterialTheme.shapes.large,
+                    color = subSurfaceColor,
+                    border = recessedBorder,
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    if (isRefreshingVersion) {
+                        LinearProgressIndicator(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(MaterialTheme.spacing.md)
+                        )
+                    } else if (version != null && version.isValid()) {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clickable(onClick = onSelectVersionClick)
+                                .padding(if (compactMode) MaterialTheme.spacing.sm else MaterialTheme.spacing.md),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.sm)
+                        ) {
+                            VersionIconImage(
+                                modifier = Modifier.size(MaterialTheme.spacing.hero),
+                                version = version
+                            )
+                            Column(modifier = Modifier.weight(HALF_ROW_WEIGHT)) {
+                                Text(
+                                    text = version.getVersionName(),
+                                    style = MaterialTheme.typography.titleMedium,
+                                    color = MaterialTheme.colorScheme.onSurface,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
+                                )
+                                Text(
+                                    text = version.getVersionSummary(),
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurface.copy(
+                                        alpha = LiquidGlassTokens.SECONDARY_TEXT_ALPHA
+                                    ),
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
+                                )
+                            }
+                        }
+                    } else {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clickable(onClick = onSelectVersionClick)
+                                .padding(MaterialTheme.spacing.md),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.SpaceBetween
+                        ) {
+                            Column(modifier = Modifier.weight(HALF_ROW_WEIGHT)) {
+                                Text(
+                                    text = stringResource(R.string.apex_home_no_version_title),
+                                    style = MaterialTheme.typography.titleSmall,
+                                    color = MaterialTheme.colorScheme.onSurface
+                                )
+                                Text(
+                                    text = stringResource(R.string.apex_home_no_version_summary),
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
+                            Icon(
+                                painter = painterResource(R.drawable.ic_download_2_filled),
+                                contentDescription = stringResource(R.string.generic_download),
+                                tint = MaterialTheme.colorScheme.primary
+                            )
+                        }
+                    }
+                }
+            }
+
+            Spacer(modifier = Modifier.height(MaterialTheme.spacing.sm))
+
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.sm),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Button(
+                    onClick = {
+                        if (version != null && version.isValid()) {
+                            onLaunchGame(version)
+                        } else {
+                            onDownloadClick()
+                        }
+                    },
+                    modifier = Modifier
+                        .weight(HALF_ROW_WEIGHT)
+                        .heightIn(min = ctaHeight)
+                        .clip(CircleShape)
+                        .liquidGlassGlossyButtonOverlay(CircleShape)
+                        .guideNode(
+                            key = GuideKeys.Main.Step.VersionList,
+                            holeShape = CircleShape,
+                            preferSide = GuideSide.Above
+                        ),
+                    shape = CircleShape,
+                    colors = run {
+                        val primaryBase = MaterialTheme.colorScheme.primary
+                        val ctaContent = if (primaryBase.luminance() > LiquidGlassTokens.CTA_LUMINANCE_THRESHOLD) {
+                            MaterialTheme.colorScheme.scrim
+                        } else {
+                            Color.White
+                        }
+                        ButtonDefaults.buttonColors(
+                            containerColor = primaryBase.copy(alpha = LiquidGlassTokens.CTA_GLASS_ALPHA),
+                            contentColor = ctaContent
+                        )
+                    }
+                ) {
+                    Icon(
+                        painter = painterResource(
+                            if (version != null && version.isValid()) {
+                                R.drawable.ic_play_arrow_filled
+                            } else {
+                                R.drawable.ic_download_2_filled
+                            }
+                        ),
+                        contentDescription = null,
+                        modifier = Modifier.size(MaterialTheme.spacing.iconLg)
+                    )
+                    Text(
+                        text = if (version != null && version.isValid()) {
+                            stringResource(R.string.main_launch_game)
+                        } else {
+                            stringResource(R.string.apex_home_install_minecraft)
+                        },
+                        style = MaterialTheme.typography.titleMedium,
+                        maxLines = 1,
+                        modifier = Modifier.padding(start = MaterialTheme.spacing.sm)
+                    )
+                }
+
+                if (version != null && version.isValid()) {
+                    Surface(
+                        onClick = onVersionSettingsClick,
+                        shape = CircleShape,
+                        color = subSurfaceColor,
+                        border = recessedBorder,
+                        modifier = Modifier.size(ctaHeight)
+                    ) {
+                        Box(contentAlignment = Alignment.Center) {
+                            Icon(
+                                painter = painterResource(R.drawable.ic_settings_filled),
+                                contentDescription = stringResource(R.string.versions_manage_settings),
+                                tint = MaterialTheme.colorScheme.onSurface,
+                                modifier = Modifier.size(MaterialTheme.spacing.iconMd)
+                            )
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun AccountProfileCard(
+    account: Account?,
+    profileState: ApexProfileState,
+    compactMode: Boolean,
+    onAccountClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val cardContainerColor = liquidGlassContainerColor(
+        baseColor = MaterialTheme.colorScheme.surfaceContainerHigh
+    )
+    val subSurfaceColor = liquidGlassContainerColor(
+        baseColor = MaterialTheme.colorScheme.surfaceContainerLow,
+        isSubSurface = true
+    )
+    val recessedBorder = rememberRecessedGlassBorder()
+    var revealEmail by rememberSaveable { mutableStateOf(false) }
+
+    Surface(
+        modifier = modifier
+            .fillMaxWidth()
+            .liquidGlassSurface(
+                shape = MaterialTheme.shapes.extraLarge,
+                containerColor = cardContainerColor,
+                accentGlowColor = MaterialTheme.colorScheme.primary.copy(
+                    alpha = LiquidGlassTokens.MEDIA_TINT_ALPHA
+                )
+            )
+            .guideNode(
+                key = GuideKeys.Main.Step.Account,
+                holeShape = MaterialTheme.shapes.extraLarge,
+                preferSide = GuideSide.Below
+            ),
+        shape = MaterialTheme.shapes.extraLarge,
+        color = Color.Transparent,
+        contentColor = MaterialTheme.colorScheme.onSurface
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .clickable(onClick = onAccountClick)
+                .padding(if (compactMode) MaterialTheme.spacing.md else MaterialTheme.spacing.lg),
+            verticalArrangement = Arrangement.SpaceBetween
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween
+            ) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.xs)
+                ) {
+                    Icon(
+                        painter = painterResource(R.drawable.ic_person_filled),
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.size(MaterialTheme.spacing.iconSm)
+                    )
+                    Text(
+                        text = stringResource(R.string.apex_home_account_card_title),
+                        style = MaterialTheme.typography.titleSmall,
+                        maxLines = 1
+                    )
+                }
+
+                Surface(
+                    onClick = onAccountClick,
+                    shape = CircleShape,
+                    color = subSurfaceColor,
+                    border = recessedBorder
+                ) {
+                    Text(
+                        text = stringResource(R.string.apex_home_chip_accounts),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.primary,
+                        maxLines = 1,
+                        modifier = Modifier.padding(
+                            horizontal = MaterialTheme.spacing.md,
+                            vertical = MaterialTheme.spacing.xs
+                        )
+                    )
+                }
+            }
+
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(top = MaterialTheme.spacing.sm),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.md)
+            ) {
                 ApexProfileAvatar(
                     profileState = profileState,
                     account = account,
                     avatarSize = MaterialTheme.spacing.avatarLg
                 )
                 Column(
-                    modifier = Modifier.weight(1f),
+                    modifier = Modifier.weight(HALF_ROW_WEIGHT),
                     verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.xxs)
                 ) {
                     val primaryName = account?.username
@@ -452,17 +958,12 @@ private fun HeroLaunchCard(
                         ?: stringResource(R.string.apex_profile_not_logged)
                     Text(
                         text = primaryName,
-                        style = if (compactMode) {
-                            MaterialTheme.typography.titleMedium
-                        } else {
-                            MaterialTheme.typography.titleLarge
-                        },
+                        style = MaterialTheme.typography.titleMedium,
                         color = MaterialTheme.colorScheme.onSurface,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
                     )
                     val googleEmail = profileState.googleProfile?.email
-                    var revealEmail by rememberSaveable { mutableStateOf(false) }
                     if (googleEmail != null) {
                         Row(
                             verticalAlignment = Alignment.CenterVertically,
@@ -471,10 +972,12 @@ private fun HeroLaunchCard(
                             Text(
                                 text = if (revealEmail) googleEmail else maskEmailAddress(googleEmail),
                                 style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                color = MaterialTheme.colorScheme.onSurface.copy(
+                                    alpha = LiquidGlassTokens.SECONDARY_TEXT_ALPHA
+                                ),
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis,
-                                modifier = Modifier.weight(1f, fill = false)
+                                modifier = Modifier.weight(HALF_ROW_WEIGHT, fill = false)
                             )
                             Icon(
                                 painter = painterResource(
@@ -492,318 +995,14 @@ private fun HeroLaunchCard(
                         Text(
                             text = stringResource(R.string.apex_home_tap_manage_account),
                             style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            maxLines = if (compactMode) 1 else 2,
+                            color = MaterialTheme.colorScheme.onSurface.copy(
+                                alpha = LiquidGlassTokens.SECONDARY_TEXT_ALPHA
+                            ),
+                            maxLines = 1,
                             overflow = TextOverflow.Ellipsis
                         )
                     }
                 }
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.xs)
-                    ) {
-                        gpuInfo?.let { gpu ->
-                            Surface(
-                                shape = MaterialTheme.shapes.small,
-                                color = subSurfaceColor,
-                                border = recessedBorder,
-                                modifier = Modifier.height(MaterialTheme.spacing.headerChipHeight)
-                            ) {
-                                val badgeLabel = if (gpu.isMali) {
-                                    gpu.rendererRaw.ifBlank { gpu.maliArchitecture.displayName }
-                                } else {
-                                    gpu.vendor.displayName
-                                }
-                                Box(
-                                    contentAlignment = Alignment.Center,
-                                    modifier = Modifier.padding(horizontal = MaterialTheme.spacing.sm)
-                                ) {
-                                    Text(
-                                        text = badgeLabel,
-                                        style = MaterialTheme.typography.labelSmall,
-                                        color = MaterialTheme.colorScheme.primary,
-                                        maxLines = 1,
-                                        overflow = TextOverflow.Ellipsis
-                                    )
-                                }
-                            }
-                        }
-                        Surface(
-                            shape = MaterialTheme.shapes.small,
-                            color = subSurfaceColor,
-                            border = recessedBorder,
-                            modifier = Modifier.size(MaterialTheme.spacing.headerChipHeight),
-                            onClick = {
-                                heroPhotoPicker.launch(
-                                    PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
-                                )
-                            }
-                        ) {
-                            Box(contentAlignment = Alignment.Center) {
-                                Icon(
-                                    painter = painterResource(R.drawable.ic_image_outlined),
-                                    contentDescription = stringResource(R.string.apex_home_hero_pick_photo_cd),
-                                    tint = MaterialTheme.colorScheme.onSurface,
-                                    modifier = Modifier.size(MaterialTheme.spacing.iconSm)
-                                )
-                            }
-                        }
-                        if (profileState.customHeroPath != null) {
-                            Surface(
-                                shape = MaterialTheme.shapes.small,
-                                color = subSurfaceColor,
-                                border = recessedBorder,
-                                modifier = Modifier.size(MaterialTheme.spacing.headerChipHeight),
-                                onClick = { ApexProfileManager.clearCustomHero() }
-                            ) {
-                                Box(contentAlignment = Alignment.Center) {
-                                    Icon(
-                                        painter = painterResource(R.drawable.ic_delete_outlined),
-                                        contentDescription = stringResource(R.string.apex_home_hero_clear_photo_cd),
-                                        tint = MaterialTheme.colorScheme.error,
-                                        modifier = Modifier.size(MaterialTheme.spacing.iconSm)
-                                    )
-                                }
-                            }
-                        }
-                    }
-                }
-
-            Surface(
-                shape = MaterialTheme.shapes.large,
-                color = subSurfaceColor,
-                border = recessedBorder,
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                if (isRefreshingVersion) {
-                    LinearProgressIndicator(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(MaterialTheme.spacing.md)
-                    )
-                } else if (version != null && version.isValid()) {
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clickable(onClick = onSelectVersionClick)
-                            .padding(if (compactMode) MaterialTheme.spacing.sm else MaterialTheme.spacing.md),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.md)
-                    ) {
-                        VersionIconImage(
-                            modifier = Modifier.size(MaterialTheme.spacing.hero),
-                            version = version
-                        )
-                        Column(modifier = Modifier.weight(1f)) {
-                            Text(
-                                text = version.getVersionName(),
-                                style = MaterialTheme.typography.titleMedium,
-                                color = MaterialTheme.colorScheme.onSurface,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis
-                            )
-                            Text(
-                                text = version.getVersionSummary(),
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis
-                            )
-                        }
-                        IconButton(onClick = onVersionSettingsClick) {
-                            Icon(
-                                painter = painterResource(R.drawable.ic_settings_filled),
-                                contentDescription = stringResource(R.string.versions_manage_settings),
-                                tint = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
-                        }
-                    }
-                } else {
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clickable(onClick = onSelectVersionClick)
-                            .padding(MaterialTheme.spacing.md),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.SpaceBetween
-                    ) {
-                        Column(modifier = Modifier.weight(1f)) {
-                            Text(
-                                text = stringResource(R.string.apex_home_no_version_title),
-                                style = MaterialTheme.typography.titleSmall,
-                                color = MaterialTheme.colorScheme.onSurface
-                            )
-                            Text(
-                                text = stringResource(R.string.apex_home_no_version_summary),
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
-                        }
-                        Icon(
-                            painter = painterResource(R.drawable.ic_download_2_filled),
-                            contentDescription = stringResource(R.string.generic_download),
-                            tint = MaterialTheme.colorScheme.primary
-                        )
-                    }
-                }
-            }
-
-            Button(
-                onClick = {
-                    if (version != null && version.isValid()) {
-                        onLaunchGame(version)
-                    } else {
-                        onDownloadClick()
-                    }
-                },
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .heightIn(
-                        min = if (compactMode) {
-                            MaterialTheme.spacing.hero
-                        } else {
-                            MaterialTheme.spacing.actionHeight
-                        }
-                    )
-                    .clip(MaterialTheme.shapes.large)
-                    .liquidGlassGlossyButtonOverlay(MaterialTheme.shapes.large)
-                    .guideNode(
-                        key = GuideKeys.Main.Step.VersionList,
-                        holeShape = MaterialTheme.shapes.large,
-                        preferSide = GuideSide.Above
-                    ),
-                shape = MaterialTheme.shapes.large,
-                colors = run {
-                    val primaryBase = MaterialTheme.colorScheme.primary
-                    val ctaContent = if (primaryBase.luminance() > LiquidGlassTokens.CTA_LUMINANCE_THRESHOLD) {
-                        MaterialTheme.colorScheme.scrim
-                    } else {
-                        Color.White
-                    }
-                    ButtonDefaults.buttonColors(
-                        containerColor = primaryBase.copy(alpha = LiquidGlassTokens.CTA_GLASS_ALPHA),
-                        contentColor = ctaContent
-                    )
-                }
-            ) {
-                Icon(
-                    painter = painterResource(
-                        if (version != null && version.isValid()) {
-                            R.drawable.ic_play_arrow_filled
-                        } else {
-                            R.drawable.ic_download_2_filled
-                        }
-                    ),
-                    contentDescription = null,
-                    modifier = Modifier.size(MaterialTheme.spacing.iconLg)
-                )
-                    Text(
-                        text = if (version != null && version.isValid()) {
-                            stringResource(R.string.main_launch_game)
-                        } else {
-                            stringResource(R.string.apex_home_install_minecraft)
-                        },
-                        style = MaterialTheme.typography.titleMedium,
-                        modifier = Modifier.padding(start = MaterialTheme.spacing.sm)
-                    )
-                }
-                }
-
-                QuickActionsStrip(
-                    gpuInfo = gpuInfo,
-                    onAccountClick = onAccountClick,
-                    onGpuSettingsClick = onGpuSettingsClick
-                )
-            }
-        }
-    }
-}
-
-@Composable
-private fun QuickActionsStrip(
-    gpuInfo: GpuInfo?,
-    onAccountClick: () -> Unit,
-    onGpuSettingsClick: () -> Unit
-) {
-    val chipContainerColor = liquidGlassContainerColor(
-        baseColor = MaterialTheme.colorScheme.surfaceContainerLow,
-        isSubSurface = true
-    )
-    val chipBorder = rememberRecessedGlassBorder()
-    val gpuLabel = if (gpuInfo?.isMali == true) {
-        stringResource(R.string.apex_home_chip_mali_tuning)
-    } else {
-        stringResource(R.string.settings_tab_renderer)
-    }
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.sm)
-    ) {
-        Surface(
-            onClick = onAccountClick,
-            shape = MaterialTheme.shapes.medium,
-            color = chipContainerColor,
-            contentColor = MaterialTheme.colorScheme.onSurface,
-            border = chipBorder,
-            modifier = Modifier
-                .weight(HALF_ROW_WEIGHT)
-                .height(MaterialTheme.spacing.hero)
-        ) {
-            Row(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(horizontal = MaterialTheme.spacing.md),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.sm, Alignment.CenterHorizontally)
-            ) {
-                Icon(
-                    painter = painterResource(R.drawable.ic_person_filled),
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.size(MaterialTheme.spacing.iconSm)
-                )
-                Text(
-                    text = stringResource(R.string.apex_home_chip_accounts),
-                    style = MaterialTheme.typography.labelLarge,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
-            }
-        }
-        Surface(
-            onClick = onGpuSettingsClick,
-            shape = MaterialTheme.shapes.medium,
-            color = chipContainerColor,
-            contentColor = MaterialTheme.colorScheme.onSurface,
-            border = chipBorder,
-            modifier = Modifier
-                .weight(HALF_ROW_WEIGHT)
-                .height(MaterialTheme.spacing.hero)
-                .guideNode(
-                    key = GuideKeys.Main.Step.CardTip,
-                    holeShape = MaterialTheme.shapes.medium,
-                    preferSide = GuideSide.Above
-                )
-        ) {
-            Row(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(horizontal = MaterialTheme.spacing.md),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.sm, Alignment.CenterHorizontally)
-            ) {
-                Icon(
-                    painter = painterResource(R.drawable.ic_video_settings),
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.size(MaterialTheme.spacing.iconSm)
-                )
-                Text(
-                    text = gpuLabel,
-                    style = MaterialTheme.typography.labelLarge,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
             }
         }
     }
@@ -1388,6 +1587,31 @@ private fun CustomShowcaseCard(
                 tint = MaterialTheme.colorScheme.primary,
                 modifier = Modifier.size(MaterialTheme.spacing.section)
             )
+        }
+
+        // Single floating circular button at TopEnd so changing photo is always obvious & 1-tap
+        Surface(
+            onClick = {
+                showcasePicker.launch(
+                    PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
+                )
+            },
+            shape = CircleShape,
+            color = LiquidGlassTokens.NeutralGlassDark.copy(alpha = LiquidGlassTokens.FLOATING_CHIP_ALPHA),
+            border = rememberRecessedGlassBorder(),
+            modifier = Modifier
+                .align(Alignment.TopEnd)
+                .padding(MaterialTheme.spacing.sm)
+                .size(MaterialTheme.spacing.floatingIconSize)
+        ) {
+            Box(contentAlignment = Alignment.Center) {
+                Icon(
+                    painter = painterResource(R.drawable.ic_image_outlined),
+                    contentDescription = stringResource(R.string.apex_showcase_change_button),
+                    tint = Color.White,
+                    modifier = Modifier.size(MaterialTheme.spacing.iconSm)
+                )
+            }
         }
     }
 }
