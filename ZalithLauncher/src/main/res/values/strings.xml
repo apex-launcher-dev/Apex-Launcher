@@ -3422,5 +3422,6 @@
     <string name="apex_showcase_empty_hint">Tap to pick any photo or artwork for your Home screen</string>
     <string name="apex_showcase_pick_button">Choose Photo</string>
     <string name="apex_showcase_change_button">Change</string>
+    <string name="apex_showcase_clear_button">Clear</string>
     <string name="apex_showcase_fit_toggle">Fit / Crop</string>
 </resources>

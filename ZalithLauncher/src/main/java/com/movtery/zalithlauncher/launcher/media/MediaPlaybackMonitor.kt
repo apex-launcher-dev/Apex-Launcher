@@ -21,6 +21,7 @@ package com.movtery.zalithlauncher.launcher.media
 
 import android.content.Context
 import android.content.Intent
+import android.graphics.Bitmap
 import android.media.AudioManager
 import android.media.AudioPlaybackConfiguration
 import android.os.Handler

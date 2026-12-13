@@ -33,6 +33,7 @@ import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -1195,7 +1196,7 @@ private fun CustomShowcaseCard(
         }
     }
     val showcasePainter = showcaseRequest?.let { rememberAsyncImagePainter(model = it) }
-    val showcaseState = showcasePainter?.state?.collectAsState()?.value
+    val showcaseState = showcasePainter?.state?.collectAsStateWithLifecycle()?.value
     val hasShowcasePhoto = showcasePainter != null && showcaseState is AsyncImagePainter.State.Success
 
     val cardContainerColor = liquidGlassContainerColor(
@@ -1239,7 +1240,7 @@ private fun CustomShowcaseCard(
                     modifier = Modifier.weight(1f)
                 ) {
                     Icon(
-                        painter = painterResource(R.drawable.ic_add_photo_alternate),
+                        painter = painterResource(R.drawable.ic_photo_library_outlined),
                         contentDescription = null,
                         tint = MaterialTheme.colorScheme.primary,
                         modifier = Modifier.size(MaterialTheme.spacing.iconLg)
@@ -1278,7 +1279,7 @@ private fun CustomShowcaseCard(
                             modifier = Modifier.clickable { ApexProfileManager.clearCustomShowcase() }
                         ) {
                             Text(
-                                text = stringResource(R.string.apex_hero_clear),
+                                text = stringResource(R.string.apex_showcase_clear_button),
                                 style = MaterialTheme.typography.labelSmall,
                                 modifier = Modifier.padding(
                                     horizontal = MaterialTheme.spacing.sm,
@@ -1323,7 +1324,13 @@ private fun CustomShowcaseCard(
                 modifier = Modifier
                     .fillMaxWidth()
                     .weight(1f, fill = false)
-                    .heightIn(min = if (compactMode) 136.dp else 176.dp, max = 260.dp)
+                    .heightIn(
+                        min = if (compactMode) {
+                            MaterialTheme.spacing.hero * 3
+                        } else {
+                            MaterialTheme.spacing.hero * 4
+                        }
+                    )
                     .clickable {
                         if (hasShowcasePhoto) {
                             cropMode = !cropMode
@@ -1352,7 +1359,7 @@ private fun CustomShowcaseCard(
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {
                         Icon(
-                            painter = painterResource(R.drawable.ic_add_photo_alternate),
+                            painter = painterResource(R.drawable.ic_photo_library_outlined),
                             contentDescription = null,
                             tint = MaterialTheme.colorScheme.primary,
                             modifier = Modifier.size(MaterialTheme.spacing.iconLg)
