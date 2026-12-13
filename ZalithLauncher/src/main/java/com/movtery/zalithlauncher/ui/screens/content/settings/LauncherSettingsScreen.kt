@@ -43,8 +43,10 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
@@ -134,6 +136,8 @@ import com.movtery.zalithlauncher.ui.screens.content.elements.DisabledAlpha
 import com.movtery.zalithlauncher.ui.screens.content.settings.layouts.CardPosition
 import com.movtery.zalithlauncher.ui.screens.content.settings.layouts.EnumSettingsCard
 import com.movtery.zalithlauncher.ui.theme.AccentColorMode
+import com.movtery.zalithlauncher.ui.theme.ApexWallpaperLibrary
+import com.movtery.zalithlauncher.ui.theme.ApexWallpaperPreset
 import com.movtery.zalithlauncher.ui.screens.content.settings.layouts.IntSliderSettingsCard
 import com.movtery.zalithlauncher.ui.screens.content.settings.layouts.ListSettingsCard
 import com.movtery.zalithlauncher.ui.screens.content.settings.layouts.SettingsCard
@@ -349,6 +353,16 @@ fun LauncherSettingsScreen(
                                 modifier = Modifier.fillMaxWidth(),
                                 backgroundViewModel = backgroundViewModel,
                                 submitError = submitError
+                            )
+                        }
+
+                        SettingsCard(
+                            modifier = Modifier.fillMaxWidth(),
+                            position = CardPosition.Middle
+                        ) {
+                            WallpaperPresetsSetting(
+                                modifier = Modifier.fillMaxWidth(),
+                                backgroundViewModel = backgroundViewModel
                             )
                         }
 
@@ -926,6 +940,128 @@ private fun BackgroundOperation(
             LaunchedEffect(Unit) {
                 backgroundViewModel.delete()
                 changeOperation(BackgroundOperation.None)
+            }
+        }
+    }
+}
+
+@Composable
+private fun WallpaperPresetsSetting(
+    backgroundViewModel: BackgroundViewModel,
+    modifier: Modifier = Modifier
+) {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    LaunchedEffect(Unit) { ApexWallpaperLibrary.ensureLoaded() }
+    val presets by ApexWallpaperLibrary.presets.collectAsStateWithLifecycle()
+
+    Column(
+        modifier = modifier.padding(all = 16.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp)
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            Column(modifier = Modifier.weight(1f)) {
+                TitleAndSummary(
+                    title = stringResource(R.string.settings_launcher_wallpaper_presets_title),
+                    summary = stringResource(R.string.settings_launcher_wallpaper_presets_summary)
+                )
+            }
+            AnimatedVisibility(visible = backgroundViewModel.isValid) {
+                IconTextButton(
+                    painter = painterResource(R.drawable.ic_add),
+                    text = stringResource(R.string.settings_launcher_wallpaper_presets_save),
+                    onClick = {
+                        scope.launch {
+                            ApexWallpaperLibrary.saveCurrentAsPreset(backgroundViewModel.backgroundFile)
+                        }
+                    }
+                )
+            }
+        }
+
+        if (presets.isEmpty()) {
+            Text(
+                text = stringResource(R.string.settings_launcher_wallpaper_presets_empty),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        } else {
+            LazyRow(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                items(presets, key = { it.id }) { preset: ApexWallpaperPreset ->
+                    val thumbFile = remember(preset.wallpaper.id) {
+                        ApexWallpaperLibrary.thumb(preset.wallpaper.id)
+                    }
+                    val thumbPainter = rememberAsyncImagePainter(
+                        model = ImageRequest.Builder(context)
+                            .data(if (thumbFile.isFile) thumbFile else ApexWallpaperLibrary.file(preset.wallpaper.id))
+                            .build()
+                    )
+                    Surface(
+                        onClick = {
+                            scope.launch {
+                                if (backgroundViewModel.applyLibraryWallpaper(preset.wallpaper)) {
+                                    LauncherSettings.launcherBackgroundOpacity.save(preset.opacityPercent)
+                                    LauncherSettings.backgroundDim.save(preset.dimPercent)
+                                    LauncherSettings.backgroundBlur.save(preset.blurPercent)
+                                    runCatching { AccentColorMode.valueOf(preset.accentMode) }
+                                        .getOrNull()
+                                        ?.let { LauncherSettings.accentColorMode.save(it) }
+                                }
+                            }
+                        },
+                        shape = MaterialTheme.shapes.medium,
+                        color = MaterialTheme.colorScheme.surfaceContainerLow,
+                        border = rememberRecessedGlassBorder(),
+                        modifier = Modifier
+                            .width(124.dp)
+                            .height(74.dp)
+                    ) {
+                        Box(modifier = Modifier.fillMaxSize()) {
+                            Image(
+                                painter = thumbPainter,
+                                contentDescription = preset.name,
+                                contentScale = ContentScale.Crop,
+                                modifier = Modifier.fillMaxSize()
+                            )
+                            Box(
+                                modifier = Modifier
+                                    .align(Alignment.BottomStart)
+                                    .fillMaxWidth()
+                                    .background(Color.Black.copy(alpha = 0.45f))
+                                    .padding(horizontal = 8.dp, vertical = 4.dp)
+                            ) {
+                                Text(
+                                    text = preset.name,
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = Color.White,
+                                    maxLines = 1
+                                )
+                            }
+                            IconButton(
+                                onClick = {
+                                    scope.launch { ApexWallpaperLibrary.deletePreset(preset.id) }
+                                },
+                                modifier = Modifier
+                                    .align(Alignment.TopEnd)
+                                    .size(26.dp)
+                            ) {
+                                Icon(
+                                    painter = painterResource(R.drawable.ic_delete_outlined),
+                                    contentDescription = stringResource(R.string.generic_delete),
+                                    tint = Color.White,
+                                    modifier = Modifier.size(16.dp)
+                                )
+                            }
+                        }
+                    }
+                }
             }
         }
     }

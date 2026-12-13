@@ -24,6 +24,7 @@ import androidx.annotation.StringRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -50,6 +51,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -67,6 +69,10 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import com.movtery.zalithlauncher.R
 import com.movtery.zalithlauncher.setting.enums.isLauncherInDarkTheme
+import com.movtery.zalithlauncher.ui.components.ApexLiquidBlob
+import com.movtery.zalithlauncher.ui.components.apexLiquidBlob
+import com.movtery.zalithlauncher.ui.components.apexLiquidBlobTarget
+import com.movtery.zalithlauncher.ui.components.apexLiquidPress
 import com.movtery.zalithlauncher.ui.components.liquidGlassContainerColor
 import com.movtery.zalithlauncher.ui.components.liquidGlassSurface
 import com.movtery.zalithlauncher.ui.screens.NestedNavKey
@@ -178,79 +184,81 @@ fun ApexNavigationShell(
                         color = Color.Transparent,
                         contentColor = MaterialTheme.colorScheme.onSurface
                     ) {
+                        val railBlob = remember { ApexLiquidBlob(vertical = true) }
+                        railBlob.Animate()
+                        val blobColors = listOf(
+                            selectedPillBg,
+                            MaterialTheme.colorScheme.secondary.copy(alpha = selectedPillBg.alpha)
+                        )
                         Column(
                             modifier = Modifier
                                 .fillMaxSize()
-                                .padding(vertical = MaterialTheme.spacing.sm, horizontal = MaterialTheme.spacing.xs),
+                                .padding(vertical = MaterialTheme.spacing.sm, horizontal = MaterialTheme.spacing.xs)
+                                .apexLiquidBlob(
+                                    blob = railBlob,
+                                    colors = blobColors,
+                                    glow = MaterialTheme.colorScheme.primary
+                                ),
                             horizontalAlignment = Alignment.CenterHorizontally,
                             verticalArrangement = Arrangement.SpaceEvenly
                         ) {
-                        ApexPrimaryDestination.entries.forEach { destination ->
-                            val isSelected = selectedDestination == destination
-                            val label = stringResource(destination.labelRes)
-                            Column(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .clip(MaterialTheme.shapes.medium)
-                                    .semantics {
-                                        selected = isSelected
-                                        contentDescription = label
-                                        role = Role.Tab
-                                    }
-                                    .clickable { onSelectDestination(destination) }
-                                    .padding(vertical = MaterialTheme.spacing.xxs),
-                                horizontalAlignment = Alignment.CenterHorizontally,
-                                verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.xxs)
-                            ) {
-                                Box(
+                            ApexPrimaryDestination.entries.forEach { destination ->
+                                val isSelected = selectedDestination == destination
+                                val label = stringResource(destination.labelRes)
+                                val interactionSource = remember { MutableInteractionSource() }
+                                Column(
                                     modifier = Modifier
-                                        .size(
-                                            width = MaterialTheme.spacing.navRailPillWidth,
-                                            height = MaterialTheme.spacing.navRailPillHeight
-                                        )
-                                        .clip(pillShape)
-                                        .background(
-                                            if (isSelected) selectedPillBg
-                                            else Color.Transparent
-                                        )
-                                        .then(
-                                            if (isSelected) {
-                                                Modifier.border(
-                                                    width = MaterialTheme.spacing.hairLine,
-                                                    brush = selectedPillRimBrush,
-                                                    shape = pillShape
-                                                )
-                                            } else {
-                                                Modifier
-                                            }
-                                        ),
-                                    contentAlignment = Alignment.Center
+                                        .fillMaxWidth()
+                                        .apexLiquidBlobTarget(blob = railBlob, selected = isSelected)
+                                        .apexLiquidPress(interaction = interactionSource)
+                                        .clip(MaterialTheme.shapes.medium)
+                                        .semantics {
+                                            selected = isSelected
+                                            contentDescription = label
+                                            role = Role.Tab
+                                        }
+                                        .clickable(
+                                            interactionSource = interactionSource,
+                                            indication = null
+                                        ) { onSelectDestination(destination) }
+                                        .padding(vertical = MaterialTheme.spacing.xs),
+                                    horizontalAlignment = Alignment.CenterHorizontally,
+                                    verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.xxs)
                                 ) {
-                                    Icon(
-                                        painter = painterResource(destination.iconRes),
-                                        contentDescription = null,
-                                        tint = if (isSelected) {
+                                    Box(
+                                        modifier = Modifier
+                                            .size(
+                                                width = MaterialTheme.spacing.navRailPillWidth,
+                                                height = MaterialTheme.spacing.navRailPillHeight
+                                            )
+                                            .clip(pillShape),
+                                        contentAlignment = Alignment.Center
+                                    ) {
+                                        Icon(
+                                            painter = painterResource(destination.iconRes),
+                                            contentDescription = null,
+                                            tint = if (isSelected) {
+                                                MaterialTheme.colorScheme.primary
+                                            } else {
+                                                MaterialTheme.colorScheme.onSurfaceVariant
+                                            },
+                                            modifier = Modifier.size(MaterialTheme.spacing.iconMd)
+                                        )
+                                    }
+                                    Text(
+                                        text = label,
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = if (isSelected) {
                                             MaterialTheme.colorScheme.primary
                                         } else {
                                             MaterialTheme.colorScheme.onSurfaceVariant
                                         },
-                                        modifier = Modifier.size(MaterialTheme.spacing.iconMd)
+                                        maxLines = 1,
+                                        softWrap = false,
+                                        overflow = TextOverflow.Ellipsis
                                     )
                                 }
-                                Text(
-                                    text = label,
-                                    style = MaterialTheme.typography.labelSmall,
-                                    color = if (isSelected) {
-                                        MaterialTheme.colorScheme.primary
-                                    } else {
-                                        MaterialTheme.colorScheme.onSurfaceVariant
-                                    },
-                                    maxLines = 1,
-                                    softWrap = false,
-                                    overflow = TextOverflow.Ellipsis
-                                )
                             }
-                        }
                         }
                     }
                 }

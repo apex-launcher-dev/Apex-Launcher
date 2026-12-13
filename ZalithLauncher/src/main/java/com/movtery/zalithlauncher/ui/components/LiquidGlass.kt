@@ -484,9 +484,14 @@ fun Modifier.liquidGlassSurface(
                 end = Offset(size.width.coerceAtLeast(1f), size.height.coerceAtLeast(1f))
             )
             val outline = shape.createOutline(size, layoutDirection, this)
+            val resolvedFillColor = if (useGpuLens) {
+                containerColor.copy(alpha = (containerColor.alpha * 0.78f).coerceAtLeast(0.14f))
+            } else {
+                containerColor
+            }
             onDrawBehind {
                 if (drawBaseFill) {
-                    drawOutline(outline = outline, color = containerColor)
+                    drawOutline(outline = outline, color = resolvedFillColor)
                 }
                 if (tintBrush != null) {
                     drawRect(brush = tintBrush, size = Size(size.width, size.height))

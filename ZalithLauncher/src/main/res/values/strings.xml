@@ -3447,5 +3447,9 @@
     <string name="about_apex_team_title">Apex Team Launcher</string>
     <string name="about_apex_founder_role">Founder · Developer (Apex Team)</string>
     <string name="about_acknowledgements_cryogenic_title">Cryogenic Launcher — RussoViller</string>
-    <string name="about_acknowledgements_cryogenic_text">Cryogenic Launcher — created by RussoViller. %1$s adapts its Android 13+ AGSL Liquid Glass lens refraction under GNU GPL-3.0.</string>
+    <string name="about_acknowledgements_cryogenic_text">Cryogenic Launcher — created by RussoViller. %1$s adapts its Android 13+ AGSL Liquid Glass lens refraction, elastic liquid navigation motion, and wallpaper preset library under GNU GPL-3.0.</string>
+    <string name="settings_launcher_wallpaper_presets_title">Wallpaper &amp; glass presets</string>
+    <string name="settings_launcher_wallpaper_presets_summary">Save your current wallpaper and glass look to switch anytime in one tap</string>
+    <string name="settings_launcher_wallpaper_presets_save">Save preset</string>
+    <string name="settings_launcher_wallpaper_presets_empty">No saved presets yet. Pick a background first, then tap Save preset.</string>
 </resources>

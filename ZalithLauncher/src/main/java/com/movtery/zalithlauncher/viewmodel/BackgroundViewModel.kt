@@ -238,6 +238,17 @@ class BackgroundViewModel: ViewModel() {
             updateState()
         }
     }
+
+    suspend fun applyLibraryWallpaper(ref: com.movtery.zalithlauncher.ui.theme.WallpaperRef): Boolean {
+        return withContext(Dispatchers.IO) {
+            val restored = com.movtery.zalithlauncher.ui.theme.ApexWallpaperLibrary.restore(ref, backgroundFile)
+            if (restored) {
+                LocalFileRevisions.notifyChanged(backgroundFile)
+                updateState()
+            }
+            restored
+        }
+    }
 }
 
 /**
