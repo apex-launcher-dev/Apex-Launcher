@@ -3444,4 +3444,8 @@
     <string name="settings_launcher_home_showcase_photo_title">Home custom photo</string>
     <string name="settings_launcher_home_showcase_photo_summary">Pick a borderless photo for the Home photo card and adjust its Pan &amp; Zoom</string>
     <string name="apex_profile_google_chip_guest">Google</string>
+    <string name="about_apex_team_title">Apex Team Launcher</string>
+    <string name="about_apex_founder_role">Founder · Developer (Apex Team)</string>
+    <string name="about_acknowledgements_cryogenic_title">Cryogenic Launcher — RussoViller</string>
+    <string name="about_acknowledgements_cryogenic_text">Cryogenic Launcher — created by RussoViller. %1$s adapts its Android 13+ AGSL Liquid Glass lens refraction under GNU GPL-3.0.</string>
 </resources>

@@ -85,6 +85,7 @@ import com.movtery.zalithlauncher.ui.components.PositionButton
 import com.movtery.zalithlauncher.ui.components.PositionFilledTonalButton
 import com.movtery.zalithlauncher.ui.components.SimpleAlertDialog
 import com.movtery.zalithlauncher.ui.components.VideoPlayer
+import com.movtery.zalithlauncher.ui.components.apexBackdropSource
 import com.movtery.zalithlauncher.ui.components.rememberDialogMaxHeight
 import com.movtery.zalithlauncher.ui.components.rememberLocalImageModel
 import com.movtery.zalithlauncher.ui.screens.content.FirstLoginMenu
@@ -573,6 +574,7 @@ fun Background(
 
     Box(
         modifier = modifier
+            .apexBackdropSource(enabled = viewModel.isValid)
             .backgroundCapture(
                 store = viewModel,
                 recordContent = blurDecision.captureFrames,

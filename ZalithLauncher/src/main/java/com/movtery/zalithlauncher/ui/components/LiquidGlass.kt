@@ -44,6 +44,7 @@ import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.drawOutline
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.unit.dp
 import com.movtery.zalithlauncher.setting.LauncherSettings
 import com.movtery.zalithlauncher.setting.enums.BackgroundBlur
 import com.movtery.zalithlauncher.setting.enums.isLauncherInDarkTheme
@@ -391,8 +392,16 @@ fun Modifier.liquidGlassSurface(
     } else {
         1f
     }
+    val useGpuLens = ApexLiquidGlassBackdrop.active &&
+        opacityPercent < FULL_OPAQUE_PERCENT
+    val lensFrostDp = if (hasWallpaper && blur > 0 && blurType != BackgroundBlur.Background) {
+        (blur.coerceIn(0, FULL_OPAQUE_PERCENT) * LiquidGlassTokens.BLUR_PERCENT_TO_DP * 0.35f).coerceIn(2f, 12f).dp
+    } else {
+        2.5.dp
+    }
     val drawBaseFill = !(
-        hasWallpaper &&
+        !useGpuLens &&
+            hasWallpaper &&
             blurType != BackgroundBlur.Background &&
             blur > 0 &&
             opacityPercent < FULL_OPAQUE_PERCENT
@@ -429,10 +438,20 @@ fun Modifier.liquidGlassSurface(
             }
         )
         .clip(shape)
-        .backgroundGlass(
-            blur = blur,
-            color = containerColor,
-            enabled = hasWallpaper
+        .then(
+            if (useGpuLens) {
+                Modifier.apexLiquidLens(
+                    shape = shape,
+                    frostDp = lensFrostDp,
+                    enabled = true
+                )
+            } else {
+                Modifier.backgroundGlass(
+                    blur = blur,
+                    color = containerColor,
+                    enabled = hasWallpaper
+                )
+            }
         )
         .drawWithCache {
             val sheenHeight = (size.height * LiquidGlassTokens.SpecularHeightFraction).coerceAtLeast(1f)

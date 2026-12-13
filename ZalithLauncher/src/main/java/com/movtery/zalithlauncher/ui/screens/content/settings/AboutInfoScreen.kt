@@ -29,6 +29,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
@@ -37,6 +38,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -45,10 +47,18 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import coil3.compose.AsyncImagePainter
+import coil3.compose.rememberAsyncImagePainter
+import coil3.request.ImageRequest
+import coil3.request.crossfade
+import coil3.size.Size
 import com.movtery.zalithlauncher.BuildConfig
 import com.movtery.zalithlauncher.BuildKeys
 import com.movtery.zalithlauncher.R
@@ -59,7 +69,12 @@ import com.movtery.zalithlauncher.launcherName
 import com.movtery.zalithlauncher.library.LibraryInfo
 import com.movtery.zalithlauncher.library.libraryData
 import com.movtery.zalithlauncher.path.URL_COMMUNITY
+import com.movtery.zalithlauncher.path.URL_CRYOGENIC_AVATAR
+import com.movtery.zalithlauncher.path.URL_CRYOGENIC_LAUNCHER
 import com.movtery.zalithlauncher.path.URL_DEVELOPER
+import com.movtery.zalithlauncher.path.URL_DEVELOPER_AVATAR
+import com.movtery.zalithlauncher.path.URL_FOUNDER_SARYU
+import com.movtery.zalithlauncher.path.URL_FOUNDER_SARYU_AVATAR
 import com.movtery.zalithlauncher.path.URL_MCMOD
 import com.movtery.zalithlauncher.path.URL_PROJECT
 import com.movtery.zalithlauncher.path.URL_SUPPORT
@@ -124,12 +139,22 @@ fun AboutInfoScreen(
                             }
                         )
 
-                        LinkIconItem(
-                            icon = painterResource(R.drawable.ic_github),
-                            title = "Apex Dev",
+                        RemoteAvatarLinkItem(
+                            avatarUrl = URL_DEVELOPER_AVATAR,
+                            fallbackIcon = painterResource(R.drawable.img_launcher),
+                            fallbackUseImage = true,
+                            title = stringResource(R.string.about_apex_team_title),
                             text = stringResource(R.string.about_launcher_author_movtery_text, launcherName),
-                            openLink = { openLink(URL_DEVELOPER) },
-                            useImage = false
+                            openLink = { openLink(URL_DEVELOPER) }
+                        )
+
+                        RemoteAvatarLinkItem(
+                            avatarUrl = URL_FOUNDER_SARYU_AVATAR,
+                            fallbackIcon = painterResource(R.drawable.ic_github),
+                            fallbackUseImage = false,
+                            title = "saryu14-hyc",
+                            text = stringResource(R.string.about_apex_founder_role),
+                            openLink = { openLink(URL_FOUNDER_SARYU) }
                         )
                     }
                 }
@@ -167,6 +192,15 @@ fun AboutInfoScreen(
                                     Text(text = stringResource(R.string.about_sponsor))
                                 }
                             }
+                        )
+
+                        RemoteAvatarLinkItem(
+                            avatarUrl = URL_CRYOGENIC_AVATAR,
+                            fallbackIcon = painterResource(R.drawable.ic_github),
+                            fallbackUseImage = false,
+                            title = stringResource(R.string.about_acknowledgements_cryogenic_title),
+                            text = stringResource(R.string.about_acknowledgements_cryogenic_text, launcherName),
+                            openLink = { openLink(URL_CRYOGENIC_LAUNCHER) }
                         )
 
                         ButtonIconItem(
@@ -392,6 +426,96 @@ private fun LinkIconItem(
                             contentDescription = stringResource(R.string.generic_open_link)
                         )
                     }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun RemoteAvatarLinkItem(
+    modifier: Modifier = Modifier,
+    avatarUrl: String,
+    fallbackIcon: Painter,
+    fallbackUseImage: Boolean,
+    title: String,
+    text: String,
+    openLink: (() -> Unit)? = null,
+    color: Color = itemColor(),
+    contentColor: Color = onItemColor(),
+) {
+    val context = LocalContext.current
+    val avatarSize = 36.dp
+    val avatarSizePx = with(LocalDensity.current) { avatarSize.roundToPx().coerceAtLeast(1) }
+    val request = remember(context, avatarUrl, avatarSizePx) {
+        ImageRequest.Builder(context)
+            .data(avatarUrl)
+            .size(Size(avatarSizePx, avatarSizePx))
+            .crossfade(true)
+            .build()
+    }
+    val painter = rememberAsyncImagePainter(model = request)
+    val painterState by painter.state.collectAsStateWithLifecycle()
+
+    Surface(
+        modifier = modifier,
+        color = color,
+        contentColor = contentColor,
+        shape = MaterialTheme.shapes.large,
+        onClick = { openLink?.invoke() }
+    ) {
+        Row(
+            modifier = Modifier
+                .padding(horizontal = 14.dp, vertical = 8.dp)
+                .fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            val iconModifier = Modifier
+                .size(avatarSize)
+                .clip(shape = CircleShape)
+            if (painterState is AsyncImagePainter.State.Success) {
+                Image(
+                    modifier = iconModifier,
+                    painter = painter,
+                    contentDescription = null,
+                    contentScale = ContentScale.Crop
+                )
+            } else if (fallbackUseImage) {
+                Image(
+                    modifier = iconModifier,
+                    painter = fallbackIcon,
+                    contentDescription = null,
+                    contentScale = ContentScale.Crop
+                )
+            } else {
+                Icon(
+                    modifier = iconModifier,
+                    painter = fallbackIcon,
+                    contentDescription = null
+                )
+            }
+
+            Column(
+                modifier = Modifier.weight(1f)
+            ) {
+                Text(
+                    text = title,
+                    style = MaterialTheme.typography.titleSmall
+                )
+                Text(
+                    modifier = Modifier.alpha(0.7f),
+                    text = text,
+                    style = MaterialTheme.typography.bodySmall
+                )
+            }
+
+            openLink?.let {
+                IconButton(onClick = it) {
+                    Icon(
+                        painter = painterResource(R.drawable.ic_link),
+                        contentDescription = stringResource(R.string.generic_open_link)
+                    )
                 }
             }
         }

@@ -101,6 +101,7 @@ import com.movtery.zalithlauncher.ui.androidText
 import com.movtery.zalithlauncher.ui.components.BackgroundCard
 import com.movtery.zalithlauncher.ui.components.CardTitleLayout
 import com.movtery.zalithlauncher.ui.components.TextRailItem
+import com.movtery.zalithlauncher.ui.components.apexBackdropSource
 import com.movtery.zalithlauncher.ui.components.liquidGlassAmbientBackdrop
 import com.movtery.zalithlauncher.ui.components.liquidGlassContainerColor
 import com.movtery.zalithlauncher.ui.components.liquidGlassSurface
@@ -200,18 +201,17 @@ fun MainScreen(
     }
 
     Box(
-        modifier = Modifier
-            .fillMaxSize()
-            .then(
-                if (isBackgroundValid) {
-                    Modifier
-                } else {
-                    Modifier
-                        .background(backgroundColor())
-                        .liquidGlassAmbientBackdrop(enabled = true)
-                }
-            )
+        modifier = Modifier.fillMaxSize()
     ) {
+        if (!isBackgroundValid) {
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .background(backgroundColor())
+                    .liquidGlassAmbientBackdrop(enabled = true)
+                    .apexBackdropSource(enabled = true)
+            )
+        }
         Surface(
             modifier = Modifier.fillMaxSize(),
             color = surfaceColor,
