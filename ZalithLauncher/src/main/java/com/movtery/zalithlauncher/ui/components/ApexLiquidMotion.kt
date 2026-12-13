@@ -127,8 +127,7 @@ class ApexLiquidBlob(private val vertical: Boolean) {
         val size = if (vertical) Size(crossEnd - crossStart, b - a) else Size(b - a, crossEnd - crossStart)
         if (size.width <= 0f || size.height <= 0f) return
 
-        val cornerPx = minOf(size.width, size.height) * BLOB_CORNER_FRACTION
-        val radius = CornerRadius(cornerPx)
+        val radius = CornerRadius(minOf(size.width, size.height) / 2f)
 
         // Soft luminous outer halo
         for (i in 1..GLOW_RINGS) {
@@ -207,13 +206,12 @@ private const val FAST_DAMPING = 0.72f
 private const val FAST_STIFFNESS = 620f
 private const val SLOW_DAMPING = 0.58f
 private const val SLOW_STIFFNESS = 210f
-private const val BLOB_CORNER_FRACTION = 0.32f
-private const val GLOW_RINGS = 3
-private val GLOW_RING_STEP_DP = 1.8.dp
-private val GLOW_STROKE_DP = 1.6.dp
-private const val GLOW_BASE_ALPHA = 0.14f
-private const val FILL_GRADIENT_Y_FRACTION = 0.45f
-private const val SHEEN_TOP_ALPHA = 0.36f
-private const val SHEEN_MID_ALPHA = 0.06f
-private const val RIM_ALPHA = 0.55f
-private val RIM_STROKE_DP = 1.2.dp
+private const val GLOW_RINGS = 4
+private val GLOW_RING_STEP_DP = 2.dp
+private val GLOW_STROKE_DP = 2.dp
+private const val GLOW_BASE_ALPHA = 0.16f
+private const val FILL_GRADIENT_Y_FRACTION = 0.4f
+private const val SHEEN_TOP_ALPHA = 0.5f
+private const val SHEEN_MID_ALPHA = 0.05f
+private const val RIM_ALPHA = 0.75f
+private val RIM_STROKE_DP = 1.5.dp

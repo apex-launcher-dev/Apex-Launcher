@@ -395,9 +395,9 @@ fun Modifier.liquidGlassSurface(
     val useGpuLens = ApexLiquidGlassBackdrop.active &&
         opacityPercent < FULL_OPAQUE_PERCENT
     val lensFrostDp = if (hasWallpaper && blur > 0 && blurType != BackgroundBlur.Background) {
-        (blur.coerceIn(0, FULL_OPAQUE_PERCENT) * LiquidGlassTokens.BLUR_PERCENT_TO_DP * 0.35f).coerceIn(2f, 12f).dp
+        (blur.coerceIn(0, FULL_OPAQUE_PERCENT) * LiquidGlassTokens.BLUR_PERCENT_TO_DP * 0.35f).coerceIn(3f, 12f).dp
     } else {
-        2.5.dp
+        3.dp
     }
     val drawBaseFill = !(
         !useGpuLens &&

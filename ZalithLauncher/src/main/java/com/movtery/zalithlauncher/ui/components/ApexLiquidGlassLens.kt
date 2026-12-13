@@ -316,11 +316,11 @@ private object ApexLensEffectCache {
     }
 }
 
-private val DEFAULT_LENS_FROST_DP = 2.5.dp
+private val DEFAULT_LENS_FROST_DP = 3.dp
 private val DEFAULT_FALLBACK_CORNER_DP = 20.dp
 private val MAX_LENS_EDGE_DP = 24.dp
 private const val EDGE_MIN_SIDE_FRACTION = 0.34f
-private const val LENS_STRENGTH_FACTOR = 0.65f
+private const val LENS_STRENGTH_FACTOR = 0.7f
 private const val LENS_DISPERSION = 0.12f
 private const val MAX_CACHED_EFFECTS = 48
 
@@ -362,8 +362,8 @@ half4 main(float2 p) {
     float rim = smoothstep(0.55, 1.0, t);
     float lit = clamp(dot(n, normalize(float2(-0.6, -1.0))), 0.0, 1.0);
     float back = clamp(dot(n, normalize(float2(0.6, 1.0))), 0.0, 1.0);
-    half glow = half(rim * (lit * lit * 0.40 + back * back * 0.14));
-    col.rgb = col.rgb + half3(glow) * col.a + half3(glow * 0.30);
+    half glow = half(rim * (lit * lit * 0.42 + back * back * 0.16));
+    col.rgb = col.rgb + half3(glow) * col.a + half3(glow * 0.35);
     col.a = max(col.a, glow);
     return col;
 }
