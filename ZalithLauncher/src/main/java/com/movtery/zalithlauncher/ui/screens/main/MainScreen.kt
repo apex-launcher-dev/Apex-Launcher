@@ -66,6 +66,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.painter.Painter
@@ -115,6 +116,8 @@ import com.movtery.zalithlauncher.ui.screens.content.navigateToDownload
 import com.movtery.zalithlauncher.ui.screens.navigateTo
 import com.movtery.zalithlauncher.ui.screens.onBack
 import com.movtery.zalithlauncher.ui.screens.rememberTransitionSpec
+import com.movtery.zalithlauncher.ui.theme.AccentColorMode
+import com.movtery.zalithlauncher.ui.theme.ColorThemeType
 import com.movtery.zalithlauncher.ui.theme.LiquidGlassTokens
 import com.movtery.zalithlauncher.ui.theme.backgroundColor
 import com.movtery.zalithlauncher.ui.theme.cardColor
@@ -393,6 +396,10 @@ private fun <E: TitledNavKey> TopBar(
 
                 if (parent == null) {
                     if (festivals.isEmpty()) {
+                        val accentMode = LauncherSettings.accentColorMode.state
+                        val colorTheme = LauncherSettings.colorTheme.state
+                        val useMonochromeBrand = accentMode != AccentColorMode.APEX_CRIMSON ||
+                            colorTheme != ColorThemeType.APEX_CRIMSON
                         Row(
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(8.dp)
@@ -401,6 +408,11 @@ private fun <E: TitledNavKey> TopBar(
                                 painter = painterResource(R.drawable.ic_launcher_foreground),
                                 contentDescription = null,
                                 contentScale = ContentScale.Fit,
+                                colorFilter = if (useMonochromeBrand) {
+                                    ColorFilter.tint(contentColor)
+                                } else {
+                                    null
+                                },
                                 modifier = Modifier.size(26.dp)
                             )
                             Text(

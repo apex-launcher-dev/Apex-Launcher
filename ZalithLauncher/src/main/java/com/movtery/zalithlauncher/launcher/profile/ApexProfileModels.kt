@@ -52,6 +52,10 @@ data class ApexProfileState(
     val customHeroVersion: Long = 0L,
     val customShowcasePath: String? = null,
     val customShowcaseVersion: Long = 0L,
+    val customShowcaseScale: Float = 1f,
+    val customShowcaseOffsetX: Float = 0f,
+    val customShowcaseOffsetY: Float = 0f,
+    val customShowcaseFitMode: Boolean = false,
     val isSigningIn: Boolean = false,
     val lastError: String? = null
 ) {

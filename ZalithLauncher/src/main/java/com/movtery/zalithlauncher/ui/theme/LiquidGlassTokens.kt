@@ -19,6 +19,7 @@
 
 package com.movtery.zalithlauncher.ui.theme
 
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
@@ -34,22 +35,35 @@ object LiquidGlassTokens {
     val RecessedBorderWidth: Dp = 0.85.dp
     val SpecularHeightFraction: Float = 0.45f
 
+    /** Neutral charcoal & frosted light glass anchors to avoid muddy tints on yellow/orange wallpapers. */
+    val NeutralGlassDark: Color = Color(0xFF121215)
+    val NeutralSubGlassDark: Color = Color(0xFF1A1A1F)
+    val NeutralGlassLight: Color = Color(0xFFF6F6F8)
+    val NeutralSubGlassLight: Color = Color(0xFFECECF0)
+
     const val PERCENT_SCALE: Float = 100f
-    const val WALLPAPER_MIN_ALPHA: Float = 0.20f
-    const val SHELL_MIN_ALPHA_WALLPAPER: Float = 0.72f
+    const val WALLPAPER_MIN_ALPHA: Float = 0.55f
+    const val WALLPAPER_SUB_MIN_ALPHA: Float = 0.48f
+    const val SHELL_MIN_ALPHA_WALLPAPER: Float = 0.65f
     const val DENSE_SCREEN_OPACITY_OFFSET: Int = 20
     const val DENSE_SCREEN_MIN_OPACITY: Int = 65
     const val DISABLED_WALLPAPER_ALPHA: Float = 0.58f
-    const val CTA_GLASS_ALPHA: Float = 0.85f
-    const val CTA_BORDER_ALPHA: Float = 0.55f
+    const val CTA_GLASS_ALPHA: Float = 0.90f
+    const val CTA_BORDER_ALPHA: Float = 0.48f
+    const val CTA_BORDER_MID_ALPHA: Float = 0.14f
     const val CTA_LUMINANCE_THRESHOLD: Float = 0.52f
     const val BLUR_PERCENT_TO_DP: Float = 0.40f
-    const val SHELL_SURFACE_ALPHA_DARK: Float = 0.56f
-    const val SHELL_SURFACE_ALPHA_LIGHT: Float = 0.78f
+    const val SHELL_SURFACE_ALPHA_DARK: Float = 0.62f
+    const val SHELL_SURFACE_ALPHA_LIGHT: Float = 0.82f
     const val BASE_SURFACE_ALPHA_DARK: Float = 0.62f
-    const val BASE_SURFACE_ALPHA_LIGHT: Float = 0.82f
-    const val RECESSED_SURFACE_ALPHA_DARK: Float = 0.44f
-    const val RECESSED_SURFACE_ALPHA_LIGHT: Float = 0.66f
+    const val BASE_SURFACE_ALPHA_LIGHT: Float = 0.84f
+    const val RECESSED_SURFACE_ALPHA_DARK: Float = 0.54f
+    const val RECESSED_SURFACE_ALPHA_LIGHT: Float = 0.72f
+    const val WALLPAPER_SCRIM_BOOST_DARK: Float = 0.16f
+    const val SECONDARY_TEXT_ALPHA: Float = 0.84f
+    const val SELECTED_PILL_ALPHA_DARK: Float = 0.20f
+    const val SELECTED_PILL_ALPHA_LIGHT: Float = 0.16f
+    const val CROP_GRID_ALPHA: Float = 0.28f
 
     const val AMBIENT_PRIMARY_ORB_DARK: Float = 0.22f
     const val AMBIENT_TERTIARY_ORB_DARK: Float = 0.16f
@@ -77,21 +91,21 @@ object LiquidGlassTokens {
     const val RIM_BOTTOM_ALPHA_DARK: Float = 0.06f
     const val RIM_BOTTOM_ALPHA_LIGHT: Float = 0.14f
 
-    const val THEME_RIM_MIX_DARK: Float = 0.14f
-    const val THEME_RIM_MIX_LIGHT: Float = 0.22f
-    const val THEME_SHEEN_MIX_DARK: Float = 0.08f
-    const val THEME_SHEEN_MIX_LIGHT: Float = 0.14f
-    const val THEME_CARD_TINT_DARK: Float = 0.02f
-    const val THEME_CARD_TINT_LIGHT: Float = 0.05f
-    const val THEME_ITEM_TINT_DARK: Float = 0.01f
-    const val THEME_ITEM_TINT_LIGHT: Float = 0.04f
+    const val THEME_RIM_MIX_DARK: Float = 0.10f
+    const val THEME_RIM_MIX_LIGHT: Float = 0.16f
+    const val THEME_SHEEN_MIX_DARK: Float = 0.04f
+    const val THEME_SHEEN_MIX_LIGHT: Float = 0.08f
+    const val THEME_CARD_TINT_DARK: Float = 0.00f
+    const val THEME_CARD_TINT_LIGHT: Float = 0.02f
+    const val THEME_ITEM_TINT_DARK: Float = 0.00f
+    const val THEME_ITEM_TINT_LIGHT: Float = 0.02f
 
-    const val PILL_GLOW_ALPHA: Float = 0.28f
-    const val PILL_RIM_TOP_ALPHA: Float = 0.54f
-    const val PILL_RIM_BOTTOM_ALPHA: Float = 0.18f
-    const val RECESSED_RIM_ALPHA_DARK: Float = 0.28f
-    const val RECESSED_RIM_ALPHA_LIGHT: Float = 0.32f
-    const val MEDIA_TINT_ALPHA: Float = 0.16f
+    const val PILL_GLOW_ALPHA: Float = 0.08f
+    const val PILL_RIM_TOP_ALPHA: Float = 0.50f
+    const val PILL_RIM_BOTTOM_ALPHA: Float = 0.14f
+    const val RECESSED_RIM_ALPHA_DARK: Float = 0.24f
+    const val RECESSED_RIM_ALPHA_LIGHT: Float = 0.30f
+    const val MEDIA_TINT_ALPHA: Float = 0.08f
     const val HERO_SCRIM_TOP_ALPHA: Float = 0.28f
     const val HERO_SCRIM_BOTTOM_ALPHA: Float = 0.88f
     const val HERO_MEDIA_OVERLAY_ALPHA: Float = 0.34f

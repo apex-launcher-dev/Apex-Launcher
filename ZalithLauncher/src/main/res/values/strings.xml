@@ -3424,4 +3424,16 @@
     <string name="apex_showcase_change_button">Change</string>
     <string name="apex_showcase_clear_button">Clear</string>
     <string name="apex_showcase_fit_toggle">Fit / Crop</string>
+    <string name="apex_showcase_adjust_button">Adjust</string>
+    <string name="apex_showcase_editor_title">Adjust photo position</string>
+    <string name="apex_showcase_editor_hint">Pinch or drag to frame your photo, or switch to Fit</string>
+    <string name="apex_showcase_mode_crop">Crop &amp; Pan</string>
+    <string name="apex_showcase_mode_fit">Fit Full</string>
+    <string name="apex_showcase_zoom_label">Zoom</string>
+    <string name="apex_showcase_hide_cd">Hide right widget</string>
+    <string name="settings_launcher_home_right_widget_title">Home top-right widget</string>
+    <string name="settings_launcher_home_right_widget_summary">Choose between Custom Photo, Discord News, or Hidden to keep your wallpaper clear</string>
+    <string name="settings_launcher_home_right_widget_photo">Custom Photo</string>
+    <string name="settings_launcher_home_right_widget_news">Discord News</string>
+    <string name="settings_launcher_home_right_widget_hidden">Hidden</string>
 </resources>

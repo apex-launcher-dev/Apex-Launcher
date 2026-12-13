@@ -66,6 +66,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import com.movtery.zalithlauncher.R
+import com.movtery.zalithlauncher.setting.enums.isLauncherInDarkTheme
 import com.movtery.zalithlauncher.ui.components.liquidGlassContainerColor
 import com.movtery.zalithlauncher.ui.components.liquidGlassSurface
 import com.movtery.zalithlauncher.ui.screens.NestedNavKey
@@ -125,10 +126,18 @@ fun ApexNavigationShell(
     )
     val railShape = RoundedCornerShape(MaterialTheme.spacing.xl)
     val pillShape = RoundedCornerShape(MaterialTheme.spacing.lg)
+    val isDark = isLauncherInDarkTheme()
+    val selectedPillBg = MaterialTheme.colorScheme.primary.copy(
+        alpha = if (isDark) {
+            LiquidGlassTokens.SELECTED_PILL_ALPHA_DARK
+        } else {
+            LiquidGlassTokens.SELECTED_PILL_ALPHA_LIGHT
+        }
+    )
     val selectedPillRimBrush = Brush.verticalGradient(
         colors = listOf(
-            Color.White.copy(alpha = LiquidGlassTokens.PILL_RIM_TOP_ALPHA),
-            Color.White.copy(alpha = LiquidGlassTokens.PILL_RIM_BOTTOM_ALPHA)
+            MaterialTheme.colorScheme.primary.copy(alpha = LiquidGlassTokens.PILL_RIM_TOP_ALPHA),
+            Color.Transparent
         )
     )
 
@@ -190,7 +199,7 @@ fun ApexNavigationShell(
                                         )
                                         .clip(pillShape)
                                         .background(
-                                            if (isSelected) MaterialTheme.colorScheme.primaryContainer
+                                            if (isSelected) selectedPillBg
                                             else Color.Transparent
                                         )
                                         .then(
@@ -210,7 +219,7 @@ fun ApexNavigationShell(
                                         painter = painterResource(destination.iconRes),
                                         contentDescription = null,
                                         tint = if (isSelected) {
-                                            MaterialTheme.colorScheme.onPrimaryContainer
+                                            MaterialTheme.colorScheme.primary
                                         } else {
                                             MaterialTheme.colorScheme.onSurfaceVariant
                                         },
@@ -302,9 +311,9 @@ fun ApexNavigationShell(
                                     },
                                     alwaysShowLabel = selected,
                                     colors = NavigationBarItemDefaults.colors(
-                                        selectedIconColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                                        selectedIconColor = MaterialTheme.colorScheme.primary,
                                         selectedTextColor = MaterialTheme.colorScheme.primary,
-                                        indicatorColor = MaterialTheme.colorScheme.primaryContainer,
+                                        indicatorColor = selectedPillBg,
                                         unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
                                         unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant
                                     )

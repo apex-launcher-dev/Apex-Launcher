@@ -78,6 +78,7 @@ import com.movtery.zalithlauncher.setting.LauncherSettings
 import com.movtery.zalithlauncher.setting.enums.AppLanguage
 import com.movtery.zalithlauncher.setting.enums.BackgroundBlur
 import com.movtery.zalithlauncher.setting.enums.DarkMode
+import com.movtery.zalithlauncher.setting.enums.HomeRightWidgetMode
 import com.movtery.zalithlauncher.setting.enums.MirrorSourceType
 import com.movtery.zalithlauncher.setting.enums.applyLanguage
 import com.movtery.zalithlauncher.setting.unit.floatRange
@@ -264,10 +265,27 @@ fun LauncherSettingsScreen(
 
                     SwitchSettingsCard(
                         modifier = Modifier.fillMaxWidth(),
-                        position = CardPosition.Bottom,
+                        position = CardPosition.Middle,
                         unit = LauncherSettings.showHomeMediaPlayer,
                         title = stringResource(R.string.settings_launcher_home_media_player_title),
                         summary = stringResource(R.string.settings_launcher_home_media_player_summary)
+                    )
+
+                    EnumSettingsCard(
+                        modifier = Modifier.fillMaxWidth(),
+                        position = CardPosition.Bottom,
+                        unit = LauncherSettings.homeRightWidgetMode,
+                        title = stringResource(R.string.settings_launcher_home_right_widget_title),
+                        summary = stringResource(R.string.settings_launcher_home_right_widget_summary),
+                        entries = HomeRightWidgetMode.entries,
+                        getRadioEnable = { true },
+                        getRadioText = { enum ->
+                            when (enum) {
+                                HomeRightWidgetMode.CUSTOM_PHOTO -> stringResource(R.string.settings_launcher_home_right_widget_photo)
+                                HomeRightWidgetMode.DISCORD_NEWS -> stringResource(R.string.settings_launcher_home_right_widget_news)
+                                HomeRightWidgetMode.HIDDEN -> stringResource(R.string.settings_launcher_home_right_widget_hidden)
+                            }
+                        }
                     )
                 }
             }

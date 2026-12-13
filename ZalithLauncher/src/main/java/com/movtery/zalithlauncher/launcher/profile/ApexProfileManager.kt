@@ -49,6 +49,13 @@ object ApexProfileManager {
     private const val KEY_CUSTOM_VERSION = "custom_avatar_version"
     private const val KEY_CUSTOM_HERO_VERSION = "custom_hero_version"
     private const val KEY_CUSTOM_SHOWCASE_VERSION = "custom_showcase_version"
+    private const val KEY_CUSTOM_SHOWCASE_SCALE = "custom_showcase_scale"
+    private const val KEY_CUSTOM_SHOWCASE_OFFSET_X = "custom_showcase_offset_x"
+    private const val KEY_CUSTOM_SHOWCASE_OFFSET_Y = "custom_showcase_offset_y"
+    private const val KEY_CUSTOM_SHOWCASE_FIT_MODE = "custom_showcase_fit_mode"
+    private const val MIN_SHOWCASE_SCALE = 1f
+    private const val MAX_SHOWCASE_SCALE = 4f
+    private const val MAX_SHOWCASE_OFFSET = 1.5f
     private const val MAX_AVATAR_DIMENSION_PX = 512
     private const val MAX_HERO_DIMENSION_PX = 1280
 
@@ -97,6 +104,11 @@ object ApexProfileManager {
             val showcaseFile = customShowcaseFile()
             val customShowcasePath = showcaseFile.takeIf { it.isFile && it.length() > 0L }?.absolutePath
             val customShowcaseVersion = prefs.decodeLong(KEY_CUSTOM_SHOWCASE_VERSION, 0L)
+            val customShowcaseScale = prefs.decodeFloat(KEY_CUSTOM_SHOWCASE_SCALE, 1f)
+                .coerceIn(MIN_SHOWCASE_SCALE, MAX_SHOWCASE_SCALE)
+            val customShowcaseOffsetX = prefs.decodeFloat(KEY_CUSTOM_SHOWCASE_OFFSET_X, 0f).coerceIn(-MAX_SHOWCASE_OFFSET, MAX_SHOWCASE_OFFSET)
+            val customShowcaseOffsetY = prefs.decodeFloat(KEY_CUSTOM_SHOWCASE_OFFSET_Y, 0f).coerceIn(-MAX_SHOWCASE_OFFSET, MAX_SHOWCASE_OFFSET)
+            val customShowcaseFitMode = prefs.decodeBool(KEY_CUSTOM_SHOWCASE_FIT_MODE, false)
 
             val resolvedSource = when (savedSource) {
                 AvatarSource.GOOGLE_ACCOUNT ->
@@ -114,7 +126,11 @@ object ApexProfileManager {
                 customHeroPath = customHeroPath,
                 customHeroVersion = customHeroVersion,
                 customShowcasePath = customShowcasePath,
-                customShowcaseVersion = customShowcaseVersion
+                customShowcaseVersion = customShowcaseVersion,
+                customShowcaseScale = customShowcaseScale,
+                customShowcaseOffsetX = customShowcaseOffsetX,
+                customShowcaseOffsetY = customShowcaseOffsetY,
+                customShowcaseFitMode = customShowcaseFitMode
             )
         }.onFailure { th ->
             Logger.warning(TAG, "Failed to restore ApexProfile state: ${th.message}")
@@ -240,10 +256,18 @@ object ApexProfileManager {
         val target = customShowcaseFile()
         return importSampledImage(context, uri, MAX_HERO_DIMENSION_PX, target).onSuccess { version ->
             mmkv().encode(KEY_CUSTOM_SHOWCASE_VERSION, version)
+            mmkv().encode(KEY_CUSTOM_SHOWCASE_SCALE, 1f)
+            mmkv().encode(KEY_CUSTOM_SHOWCASE_OFFSET_X, 0f)
+            mmkv().encode(KEY_CUSTOM_SHOWCASE_OFFSET_Y, 0f)
+            mmkv().encode(KEY_CUSTOM_SHOWCASE_FIT_MODE, false)
             _state.update {
                 it.copy(
                     customShowcasePath = target.absolutePath,
                     customShowcaseVersion = version,
+                    customShowcaseScale = 1f,
+                    customShowcaseOffsetX = 0f,
+                    customShowcaseOffsetY = 0f,
+                    customShowcaseFitMode = false,
                     lastError = null
                 )
             }
@@ -254,16 +278,54 @@ object ApexProfileManager {
     }
 
     /**
-     * Deletes the saved showcase card photo.
+     * Persists user-adjusted pan/zoom and Fit/Crop mode for the Home custom showcase photo.
+     */
+    fun saveShowcaseTransform(
+        scale: Float,
+        offsetX: Float,
+        offsetY: Float,
+        fitMode: Boolean
+    ) {
+        initialize()
+        val safeScale = if (fitMode) 1f else scale.coerceIn(MIN_SHOWCASE_SCALE, MAX_SHOWCASE_SCALE)
+        val maxNormOffset = if (fitMode) 0f else (0.5f + (safeScale - 1f) / 2f).coerceIn(0f, MAX_SHOWCASE_OFFSET)
+        val safeOffsetX = if (fitMode) 0f else offsetX.coerceIn(-maxNormOffset, maxNormOffset)
+        val safeOffsetY = if (fitMode) 0f else offsetY.coerceIn(-maxNormOffset, maxNormOffset)
+        val prefs = mmkv()
+        prefs.encode(KEY_CUSTOM_SHOWCASE_SCALE, safeScale)
+        prefs.encode(KEY_CUSTOM_SHOWCASE_OFFSET_X, safeOffsetX)
+        prefs.encode(KEY_CUSTOM_SHOWCASE_OFFSET_Y, safeOffsetY)
+        prefs.encode(KEY_CUSTOM_SHOWCASE_FIT_MODE, fitMode)
+        _state.update {
+            it.copy(
+                customShowcaseScale = safeScale,
+                customShowcaseOffsetX = safeOffsetX,
+                customShowcaseOffsetY = safeOffsetY,
+                customShowcaseFitMode = fitMode
+            )
+        }
+    }
+
+    /**
+     * Deletes the saved showcase card photo and resets its transform.
      */
     fun clearCustomShowcase() {
         initialize()
         runCatching { customShowcaseFile().delete() }
-        mmkv().removeValueForKey(KEY_CUSTOM_SHOWCASE_VERSION)
+        val prefs = mmkv()
+        prefs.removeValueForKey(KEY_CUSTOM_SHOWCASE_VERSION)
+        prefs.removeValueForKey(KEY_CUSTOM_SHOWCASE_SCALE)
+        prefs.removeValueForKey(KEY_CUSTOM_SHOWCASE_OFFSET_X)
+        prefs.removeValueForKey(KEY_CUSTOM_SHOWCASE_OFFSET_Y)
+        prefs.removeValueForKey(KEY_CUSTOM_SHOWCASE_FIT_MODE)
         _state.update {
             it.copy(
                 customShowcasePath = null,
                 customShowcaseVersion = 0L,
+                customShowcaseScale = 1f,
+                customShowcaseOffsetX = 0f,
+                customShowcaseOffsetY = 0f,
+                customShowcaseFitMode = false,
                 lastError = null
             )
         }

@@ -26,6 +26,7 @@ import com.movtery.zalithlauncher.setting.enums.ActionMenuSide
 import com.movtery.zalithlauncher.setting.enums.AppLanguage
 import com.movtery.zalithlauncher.setting.enums.BackgroundBlur
 import com.movtery.zalithlauncher.setting.enums.DarkMode
+import com.movtery.zalithlauncher.setting.enums.HomeRightWidgetMode
 import com.movtery.zalithlauncher.setting.enums.MirrorSourceType
 import com.movtery.zalithlauncher.ui.theme.ColorThemeType
 
@@ -112,6 +113,7 @@ object LauncherSettings : SettingsRegistry() {
      */
     val showHomeSystemMonitor = boolSetting("showHomeSystemMonitor", true)
     val showHomeMediaPlayer = boolSetting("showHomeMediaPlayer", true)
+    val homeRightWidgetMode = enumSetting("homeRightWidgetMode", HomeRightWidgetMode.CUSTOM_PHOTO)
 
     /**
      * 启动器视频背景音量

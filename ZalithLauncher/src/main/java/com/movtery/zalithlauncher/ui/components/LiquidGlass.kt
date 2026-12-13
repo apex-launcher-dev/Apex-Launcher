@@ -83,14 +83,30 @@ fun liquidGlassContainerColor(
 ): Color {
     val hasWallpaper = LocalBackgroundViewModel.current?.isValid == true
     val isDark = isLauncherInDarkTheme()
+    val neutralBase = when {
+        isDark && isSubSurface -> LiquidGlassTokens.NeutralSubGlassDark
+        isDark -> LiquidGlassTokens.NeutralGlassDark
+        isSubSurface -> LiquidGlassTokens.NeutralSubGlassLight
+        else -> LiquidGlassTokens.NeutralGlassLight
+    }
     val tintMix = if (isSubSurface) {
         if (isDark) LiquidGlassTokens.THEME_ITEM_TINT_DARK else LiquidGlassTokens.THEME_ITEM_TINT_LIGHT
     } else {
         if (isDark) LiquidGlassTokens.THEME_CARD_TINT_DARK else LiquidGlassTokens.THEME_CARD_TINT_LIGHT
     }
-    val tintedBase = lerp(baseColor, MaterialTheme.colorScheme.primary, tintMix)
+    val anchorColor = if (isDark) neutralBase else baseColor
+    val tintedBase = if (tintMix > 0f) {
+        lerp(anchorColor, MaterialTheme.colorScheme.primary, tintMix)
+    } else {
+        anchorColor
+    }
+    val minAlpha = if (isSubSurface) {
+        LiquidGlassTokens.WALLPAPER_SUB_MIN_ALPHA
+    } else {
+        LiquidGlassTokens.WALLPAPER_MIN_ALPHA
+    }
     val opacityFraction = (resolvedSurfaceOpacityPercent() / LiquidGlassTokens.PERCENT_SCALE)
-        .coerceIn(LiquidGlassTokens.WALLPAPER_MIN_ALPHA, 1f)
+        .coerceIn(minAlpha, 1f)
     val resolvedAlpha = when {
         hasWallpaper && isShell -> opacityFraction.coerceAtLeast(LiquidGlassTokens.SHELL_MIN_ALPHA_WALLPAPER)
         hasWallpaper -> opacityFraction
@@ -217,14 +233,14 @@ fun Modifier.liquidGlassGlossyButtonOverlay(shape: Shape): Modifier {
             startY = 0f,
             endY = sheenHeight
         )
-        val rimBrush = Brush.linearGradient(
+        val rimBrush = Brush.verticalGradient(
             colors = listOf(
-                rimColor.copy(alpha = LiquidGlassTokens.GLOSS_BUTTON_RIM_ALPHA),
-                rimColor.copy(alpha = LiquidGlassTokens.RIM_MID_ALPHA_DARK),
+                rimColor.copy(alpha = LiquidGlassTokens.CTA_BORDER_ALPHA),
+                rimColor.copy(alpha = LiquidGlassTokens.CTA_BORDER_MID_ALPHA),
                 Color.Transparent
             ),
-            start = Offset.Zero,
-            end = Offset(size.width.coerceAtLeast(1f), size.height.coerceAtLeast(1f))
+            startY = 0f,
+            endY = size.height.coerceAtLeast(1f)
         )
         val outline = shape.createOutline(size, layoutDirection, this)
         val strokePx = strokeWidth.toPx()
@@ -454,9 +470,17 @@ fun Modifier.liquidGlassSurface(
                 end = Offset(size.width.coerceAtLeast(1f), size.height.coerceAtLeast(1f))
             )
             val outline = shape.createOutline(size, layoutDirection, this)
+            val scrimColor = if (hasWallpaper && isDark) {
+                LiquidGlassTokens.NeutralGlassDark.copy(alpha = LiquidGlassTokens.WALLPAPER_SCRIM_BOOST_DARK)
+            } else {
+                Color.Transparent
+            }
             onDrawBehind {
                 if (drawBaseFill) {
                     drawOutline(outline = outline, color = containerColor)
+                }
+                if (scrimColor.alpha > 0f) {
+                    drawOutline(outline = outline, color = scrimColor)
                 }
                 if (tintBrush != null) {
                     drawRect(brush = tintBrush, size = Size(size.width, size.height))
