@@ -112,12 +112,12 @@ class BackgroundBlurPolicyTest {
     }
 
     @Test
-    fun `white overlay uses the original blur response curve and clamps its range`() {
+    fun `white overlay uses the blurPercent response curve and clamps its range`() {
         assertEquals(0f, whiteOverlayAlpha(-1), 0f)
         assertEquals(0f, whiteOverlayAlpha(0), 0f)
-        assertEquals(0.125f, whiteOverlayAlpha(20), 0f)
-        assertEquals(0.25f, whiteOverlayAlpha(80), 0f)
-        assertEquals(0.25f, whiteOverlayAlpha(100), 0f)
+        assertEquals(0.125f, whiteOverlayAlpha(50), 1e-5f)
+        assertEquals(0.25f * kotlin.math.sqrt(0.5f), whiteOverlayAlpha(100), 1e-5f)
+        assertEquals(whiteOverlayAlpha(100), whiteOverlayAlpha(150), 0f)
     }
 
     @Test
