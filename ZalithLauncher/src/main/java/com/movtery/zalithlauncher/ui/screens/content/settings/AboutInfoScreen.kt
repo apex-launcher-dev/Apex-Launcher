@@ -85,6 +85,7 @@ import com.movtery.zalithlauncher.ui.components.CardTitleLayout
 import com.movtery.zalithlauncher.ui.components.LocalImage
 import com.movtery.zalithlauncher.ui.components.animated
 import com.movtery.zalithlauncher.ui.components.rememberLocalImageModel
+import com.movtery.zalithlauncher.ui.components.rememberRecessedGlassBorder
 import com.movtery.zalithlauncher.ui.screens.NestedNavKey
 import com.movtery.zalithlauncher.ui.screens.NormalNavKey
 import com.movtery.zalithlauncher.ui.screens.TitledNavKey
@@ -144,7 +145,7 @@ fun AboutInfoScreen(
                             fallbackIcon = painterResource(R.drawable.img_launcher),
                             fallbackUseImage = true,
                             title = stringResource(R.string.about_apex_team_title),
-                            text = stringResource(R.string.about_launcher_author_movtery_text, launcherName),
+                            text = stringResource(R.string.about_launcher_author_movtery_text, BuildKeys.LAUNCHER_NAME),
                             openLink = { openLink(URL_DEVELOPER) }
                         )
 
@@ -199,7 +200,7 @@ fun AboutInfoScreen(
                             fallbackIcon = painterResource(R.drawable.ic_github),
                             fallbackUseImage = false,
                             title = stringResource(R.string.about_acknowledgements_cryogenic_title),
-                            text = stringResource(R.string.about_acknowledgements_cryogenic_text, launcherName),
+                            text = stringResource(R.string.about_acknowledgements_cryogenic_text, BuildKeys.LAUNCHER_NAME),
                             openLink = { openLink(URL_CRYOGENIC_LAUNCHER) }
                         )
 
@@ -364,6 +365,7 @@ private fun LinkIconItem(
         color = color,
         contentColor = contentColor,
         shape = MaterialTheme.shapes.large,
+        border = rememberRecessedGlassBorder(),
         onClick = {}
     ) {
         Row(
@@ -462,6 +464,7 @@ private fun RemoteAvatarLinkItem(
         color = color,
         contentColor = contentColor,
         shape = MaterialTheme.shapes.large,
+        border = rememberRecessedGlassBorder(),
         onClick = { openLink?.invoke() }
     ) {
         Row(
@@ -537,6 +540,7 @@ private fun ButtonIconItem(
         color = color,
         contentColor = contentColor,
         shape = MaterialTheme.shapes.large,
+        border = rememberRecessedGlassBorder(),
         onClick = {}
     ) {
         Row(
@@ -586,6 +590,7 @@ private fun PluginInfoItem(
         color = color,
         contentColor = contentColor,
         shape = MaterialTheme.shapes.large,
+        border = rememberRecessedGlassBorder(),
         onClick = {}
     ) {
         Row(
@@ -654,6 +659,7 @@ private fun LibraryInfoItem(
         color = color,
         contentColor = contentColor,
         shape = MaterialTheme.shapes.large,
+        border = rememberRecessedGlassBorder(),
         onClick = {}
     ) {
         Row(

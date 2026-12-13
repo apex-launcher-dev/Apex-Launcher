@@ -34,8 +34,10 @@ import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
@@ -43,8 +45,10 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.drawOutline
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.unit.dp
+import androidx.compose.foundation.shape.CornerBasedShape
 import com.movtery.zalithlauncher.setting.LauncherSettings
 import com.movtery.zalithlauncher.setting.enums.BackgroundBlur
 import com.movtery.zalithlauncher.setting.enums.isLauncherInDarkTheme
@@ -105,6 +109,7 @@ fun liquidGlassContainerColor(
         .coerceIn(LiquidGlassTokens.WALLPAPER_MIN_ALPHA, 1f)
     val resolvedAlpha = when {
         hasWallpaper && isShell -> opacityFraction.coerceAtLeast(LiquidGlassTokens.SHELL_MIN_ALPHA_WALLPAPER)
+        hasWallpaper && isSubSurface -> (opacityFraction * 0.48f).coerceIn(0.12f, 0.45f)
         hasWallpaper -> opacityFraction
         isShell -> if (isDark) {
             LiquidGlassTokens.SHELL_SURFACE_ALPHA_DARK
@@ -280,7 +285,7 @@ fun rememberRecessedGlassBorder(isDark: Boolean = isLauncherInDarkTheme()): Bord
 fun liquidGlassNavRailItemColors(): NavigationRailItemColors = NavigationRailItemDefaults.colors(
     selectedIconColor = MaterialTheme.colorScheme.primary,
     selectedTextColor = MaterialTheme.colorScheme.primary,
-    indicatorColor = MaterialTheme.colorScheme.primaryContainer,
+    indicatorColor = MaterialTheme.colorScheme.primary.copy(alpha = LiquidGlassTokens.SELECTED_PILL_ALPHA_DARK),
     unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
     unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant
 )
@@ -322,17 +327,15 @@ fun liquidGlassFilterChipColors(): SelectableChipColors {
         baseColor = MaterialTheme.colorScheme.surfaceContainerHigh,
         isSubSurface = true
     )
-    val selectedContainer = lerp(
-        MaterialTheme.colorScheme.primaryContainer,
-        MaterialTheme.colorScheme.primary,
-        LiquidGlassTokens.THEME_ITEM_TINT_DARK
-    ).copy(alpha = LiquidGlassTokens.BASE_SURFACE_ALPHA_LIGHT)
+    val selectedContainer = MaterialTheme.colorScheme.primary.copy(
+        alpha = if (isLauncherInDarkTheme()) 0.28f else 0.22f
+    )
     return FilterChipDefaults.filterChipColors(
         containerColor = unselectedContainer,
-        labelColor = MaterialTheme.colorScheme.onSurfaceVariant,
+        labelColor = MaterialTheme.colorScheme.onSurface,
         iconColor = MaterialTheme.colorScheme.onSurfaceVariant,
         selectedContainerColor = selectedContainer,
-        selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer,
+        selectedLabelColor = MaterialTheme.colorScheme.onSurface,
         selectedLeadingIconColor = MaterialTheme.colorScheme.primary
     )
 }
@@ -388,7 +391,7 @@ fun Modifier.liquidGlassSurface(
     val opacityFraction = (opacityPercent / LiquidGlassTokens.PERCENT_SCALE)
         .coerceIn(LiquidGlassTokens.WALLPAPER_MIN_ALPHA, 1f)
     val sheenScale = if (hasWallpaper) {
-        opacityFraction.coerceAtLeast(LiquidGlassTokens.SpecularHeightFraction)
+        opacityFraction.coerceAtLeast(0.55f)
     } else {
         1f
     }
@@ -407,17 +410,7 @@ fun Modifier.liquidGlassSurface(
             opacityPercent < FULL_OPAQUE_PERCENT
         )
 
-    val sheenTop = (if (isDark) LiquidGlassTokens.SHEEN_TOP_ALPHA_DARK else LiquidGlassTokens.SHEEN_TOP_ALPHA_LIGHT) * sheenScale
-    val sheenMid = (if (isDark) LiquidGlassTokens.SHEEN_MID_ALPHA_DARK else LiquidGlassTokens.SHEEN_MID_ALPHA_LIGHT) * sheenScale
-    val rimTop = (if (isDark) LiquidGlassTokens.RIM_TOP_ALPHA_DARK else LiquidGlassTokens.RIM_TOP_ALPHA_LIGHT) * sheenScale
-    val rimMid = (if (isDark) LiquidGlassTokens.RIM_MID_ALPHA_DARK else LiquidGlassTokens.RIM_MID_ALPHA_LIGHT) * sheenScale
-    val rimBottom = (if (isDark) LiquidGlassTokens.RIM_BOTTOM_ALPHA_DARK else LiquidGlassTokens.RIM_BOTTOM_ALPHA_LIGHT) * sheenScale
     val primaryColor = MaterialTheme.colorScheme.primary
-    val sheenColor = lerp(
-        Color.White,
-        primaryColor,
-        if (isDark) LiquidGlassTokens.THEME_SHEEN_MIX_DARK else LiquidGlassTokens.THEME_SHEEN_MIX_LIGHT
-    )
     val rimTopColor = lerp(
         Color.White,
         primaryColor,
@@ -431,8 +424,23 @@ fun Modifier.liquidGlassSurface(
 
     return this
         .then(
-            if (withElevation && !hasWallpaper) {
-                Modifier.shadow(elevation = elevationDp, shape = shape, clip = false)
+            if (withElevation) {
+                Modifier.drawBehind {
+                    val cornerPx = when (shape) {
+                        is CornerBasedShape -> shape.topStart.toPx(size, this)
+                        else -> 20.dp.toPx()
+                    }.coerceAtMost(size.minDimension / 2f)
+                    for (i in 1..4) {
+                        val grow = i * 1.6.dp.toPx()
+                        drawRoundRect(
+                            color = Color.Black.copy(alpha = 0.11f / i),
+                            topLeft = Offset(-grow, -grow + 3.dp.toPx()),
+                            size = Size(size.width + grow * 2f, size.height + grow * 2f),
+                            cornerRadius = CornerRadius(cornerPx + grow),
+                            style = Stroke(2.2.dp.toPx())
+                        )
+                    }
+                }
             } else {
                 Modifier
             }
@@ -454,15 +462,40 @@ fun Modifier.liquidGlassSurface(
             }
         )
         .drawWithCache {
-            val sheenHeight = (size.height * LiquidGlassTokens.SpecularHeightFraction).coerceAtLeast(1f)
-            val sheenBrush = Brush.verticalGradient(
-                colors = listOf(
-                    sheenColor.copy(alpha = sheenTop),
-                    sheenColor.copy(alpha = sheenMid),
+            val strokePx = 1.8.dp.toPx()
+            val k = if (useGpuLens) 0.30f else 0.62f
+            val fillBrush = Brush.verticalGradient(
+                listOf(
+                    containerColor.copy(alpha = (containerColor.alpha * k).coerceIn(0.06f, 0.85f)),
+                    containerColor.copy(alpha = (containerColor.alpha * (k + 0.10f)).coerceIn(0.10f, 0.90f))
+                )
+            )
+            val band = minOf(size.height * 0.6f, 44.dp.toPx()).coerceAtLeast(1f)
+            val frostBrush = Brush.verticalGradient(
+                listOf(
+                    Color.White.copy(alpha = 0.17f * sheenScale),
+                    Color.White.copy(alpha = 0.06f * sheenScale),
+                    primaryColor.copy(alpha = 0.08f * sheenScale)
+                )
+            )
+            val cornerBrush = Brush.linearGradient(
+                listOf(Color.White.copy(alpha = 0.22f * sheenScale), Color.Transparent),
+                start = Offset.Zero,
+                end = Offset(minOf(size.width * 0.55f, 260.dp.toPx()), minOf(size.height * 0.9f, 200.dp.toPx()))
+            )
+            val sheenTopBrush = Brush.verticalGradient(
+                listOf(
+                    Color.White.copy(alpha = 0.30f * sheenScale),
+                    Color.White.copy(alpha = 0.06f * sheenScale),
                     Color.Transparent
                 ),
                 startY = 0f,
-                endY = sheenHeight
+                endY = band
+            )
+            val sheenBottomBrush = Brush.verticalGradient(
+                listOf(Color.Transparent, primaryColor.copy(alpha = 0.20f * sheenScale)),
+                startY = size.height - band,
+                endY = size.height
             )
             val tintBrush = if (accentGlowColor.alpha > 0f) {
                 Brush.radialGradient(
@@ -473,37 +506,58 @@ fun Modifier.liquidGlassSurface(
             } else {
                 null
             }
-            val rimStrokeWidthPx = LiquidGlassTokens.RimStrokeWidth.toPx()
             val rimBrush = Brush.linearGradient(
                 colors = listOf(
-                    rimTopColor.copy(alpha = rimTop),
-                    rimTopColor.copy(alpha = rimMid),
-                    rimBottomColor.copy(alpha = rimBottom)
+                    rimTopColor.copy(alpha = 0.68f * sheenScale),
+                    rimTopColor.copy(alpha = 0.24f * sheenScale),
+                    rimBottomColor.copy(alpha = 0.36f * sheenScale)
                 ),
                 start = Offset.Zero,
                 end = Offset(size.width.coerceAtLeast(1f), size.height.coerceAtLeast(1f))
             )
             val outline = shape.createOutline(size, layoutDirection, this)
-            val resolvedFillColor = if (useGpuLens) {
-                containerColor.copy(alpha = (containerColor.alpha * 0.78f).coerceAtLeast(0.14f))
-            } else {
-                containerColor
-            }
+            val inset1 = strokePx + 1.dp.toPx()
+            val inset2 = strokePx + 3.dp.toPx()
+            val bevel1 = if (size.minDimension > inset1 * 4f) {
+                shape.createOutline(
+                    Size(size.width - inset1 * 2f, size.height - inset1 * 2f),
+                    layoutDirection,
+                    this
+                )
+            } else null
+            val bevel2 = if (size.minDimension > inset2 * 4f) {
+                shape.createOutline(
+                    Size(size.width - inset2 * 2f, size.height - inset2 * 2f),
+                    layoutDirection,
+                    this
+                )
+            } else null
+
             onDrawBehind {
                 if (drawBaseFill) {
-                    drawOutline(outline = outline, color = resolvedFillColor)
+                    drawOutline(outline = outline, brush = fillBrush)
                 }
+                drawOutline(outline = outline, brush = frostBrush)
+                drawOutline(outline = outline, brush = cornerBrush)
+                drawOutline(outline = outline, brush = sheenTopBrush)
+                drawOutline(outline = outline, brush = sheenBottomBrush)
                 if (tintBrush != null) {
                     drawRect(brush = tintBrush, size = Size(size.width, size.height))
                 }
-                drawRect(
-                    brush = sheenBrush,
-                    size = Size(size.width, sheenHeight)
-                )
+                bevel1?.let {
+                    translate(inset1, inset1) {
+                        drawOutline(it, Color.White.copy(alpha = 0.20f * sheenScale), style = Stroke(1.2.dp.toPx()))
+                    }
+                }
+                bevel2?.let {
+                    translate(inset2, inset2) {
+                        drawOutline(it, Color.White.copy(alpha = 0.08f * sheenScale), style = Stroke(1.6.dp.toPx()))
+                    }
+                }
                 drawOutline(
                     outline = outline,
                     brush = rimBrush,
-                    style = Stroke(width = rimStrokeWidthPx)
+                    style = Stroke(width = strokePx)
                 )
             }
         }

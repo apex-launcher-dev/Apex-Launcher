@@ -192,13 +192,6 @@ fun MainScreen(
     val profileState by ApexProfileManager.state.collectAsStateWithLifecycle()
 
     val isBackgroundValid = LocalBackgroundViewModel.current?.isValid == true
-    val launcherBackgroundOpacity = LauncherSettings.launcherBackgroundOpacity.state.toFloat() / 100f
-
-    val surfaceColor = if (isBackgroundValid) {
-        backgroundColor().copy(alpha = launcherBackgroundOpacity)
-    } else {
-        Color.Transparent
-    }
 
     Box(
         modifier = Modifier.fillMaxSize()
@@ -214,7 +207,7 @@ fun MainScreen(
         }
         Surface(
             modifier = Modifier.fillMaxSize(),
-            color = surfaceColor,
+            color = Color.Transparent,
             contentColor = onBackgroundColor()
         ) {
             ApexNavigationShell(
@@ -262,10 +255,14 @@ fun MainScreen(
                 modifier = Modifier
                     .fillMaxSize()
             ) {
-                val topBarContainer = liquidGlassContainerColor(
-                    baseColor = MaterialTheme.colorScheme.surfaceContainer,
-                    isSubSurface = true
-                )
+                val topBarContainer = if (isBackgroundValid) {
+                    Color.Transparent
+                } else {
+                    liquidGlassContainerColor(
+                        baseColor = MaterialTheme.colorScheme.surfaceContainer,
+                        isSubSurface = true
+                    )
+                }
                 TopBar(
                     modifier = Modifier
                         .fillMaxWidth()

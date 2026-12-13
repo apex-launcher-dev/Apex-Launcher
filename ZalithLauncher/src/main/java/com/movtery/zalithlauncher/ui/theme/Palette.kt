@@ -63,14 +63,11 @@ fun onCardColor(): Color = MaterialTheme.colorScheme.onSurface
  */
 @Composable
 fun cardTitleColor(
-    alpha: Float = 0.5f
+    alpha: Float = 0.22f
 ): Color {
     val isDark = isLauncherInDarkTheme()
-    return lerp(
-        MaterialTheme.colorScheme.surface,
-        MaterialTheme.colorScheme.primary,
-        if (isDark) LiquidGlassTokens.THEME_ITEM_TINT_DARK else LiquidGlassTokens.THEME_ITEM_TINT_LIGHT
-    ).copy(alpha = alpha)
+    val anchor = if (isDark) LiquidGlassTokens.NeutralSubGlassDark else LiquidGlassTokens.NeutralSubGlassLight
+    return anchor.copy(alpha = alpha.coerceAtMost(0.28f))
 }
 
 /**

@@ -175,13 +175,12 @@ fun CardTitleLayout(
             contentColor = contentColor,
         ) {
             Column(
-                modifier = Modifier.backgroundGlass(blur, color, influencedByBackground),
                 content = content
             )
         }
         HorizontalDivider(
             modifier = Modifier.fillMaxWidth(),
-            color = MaterialTheme.colorScheme.primary.copy(alpha = LiquidGlassTokens.DEFAULT_SUBTLE_DIVIDER_ALPHA)
+            color = Color.White.copy(alpha = 0.16f)
         )
     }
 }

@@ -18,6 +18,8 @@
 
 package com.movtery.zalithlauncher.ui.screens.content
 
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -35,31 +37,32 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationRailItem
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.navigation3.runtime.entryProvider
 import com.movtery.zalithlauncher.R
 import com.movtery.zalithlauncher.ui.base.BaseScreen
 import com.movtery.zalithlauncher.ui.components.AnimatedDirection
-import com.movtery.zalithlauncher.ui.components.LocalSurfaceOpacityBoost
 import com.movtery.zalithlauncher.ui.components.MarqueeText
 import com.movtery.zalithlauncher.ui.components.animated
+import com.movtery.zalithlauncher.ui.components.apexLiquidPress
 import com.movtery.zalithlauncher.ui.components.fadeEdge
 import com.movtery.zalithlauncher.ui.components.liquidGlassContainerColor
-import com.movtery.zalithlauncher.ui.components.liquidGlassFilterChipBorder
-import com.movtery.zalithlauncher.ui.components.liquidGlassFilterChipColors
 import com.movtery.zalithlauncher.ui.components.liquidGlassNavRailItemColors
 import com.movtery.zalithlauncher.ui.components.liquidGlassSurface
 import com.movtery.zalithlauncher.ui.components.rememberAnimatedContext
@@ -98,29 +101,25 @@ fun SettingsScreen(
         screenKey = key,
         currentKey = backStackViewModel.mainScreen.currentKey
     ) { _ ->
-        CompositionLocalProvider(
-            LocalSurfaceOpacityBoost provides LiquidGlassTokens.DENSE_SCREEN_OPACITY_OFFSET
-        ) {
-            Column(modifier = Modifier.fillMaxSize()) {
-                CompactTabRow(
-                    settingsScreenKey = backStackViewModel.settingsScreen.currentKey,
-                    navigateTo = { settingKey ->
-                        key.backStack.navigateOnce(settingKey)
-                    }
-                )
-                NavigationUI(
-                    key = key,
-                    mainScreenKey = backStackViewModel.mainScreen.currentKey,
-                    settingsScreenKey = backStackViewModel.settingsScreen.currentKey,
-                    onCurrentKeyChange = { newKey ->
-                        backStackViewModel.settingsScreen.currentKey = newKey
-                    },
-                    openLicenseScreen = openLicenseScreen,
-                    eventViewModel = eventViewModel,
-                    submitError = submitError,
-                    modifier = Modifier.weight(1f).fillMaxWidth()
-                )
-            }
+        Column(modifier = Modifier.fillMaxSize()) {
+            CompactTabRow(
+                settingsScreenKey = backStackViewModel.settingsScreen.currentKey,
+                navigateTo = { settingKey ->
+                    key.backStack.navigateOnce(settingKey)
+                }
+            )
+            NavigationUI(
+                key = key,
+                mainScreenKey = backStackViewModel.mainScreen.currentKey,
+                settingsScreenKey = backStackViewModel.settingsScreen.currentKey,
+                onCurrentKeyChange = { newKey ->
+                    backStackViewModel.settingsScreen.currentKey = newKey
+                },
+                openLicenseScreen = openLicenseScreen,
+                eventViewModel = eventViewModel,
+                submitError = submitError,
+                modifier = Modifier.weight(1f).fillMaxWidth()
+            )
         }
     }
 }
@@ -130,6 +129,9 @@ private fun CompactTabRow(
     settingsScreenKey: TitledNavKey?,
     navigateTo: (TitledNavKey) -> Unit
 ) {
+    val unselectedColor = liquidGlassContainerColor(
+        baseColor = MaterialTheme.colorScheme.surfaceContainerHigh
+    )
     LazyRow(
         modifier = Modifier.fillMaxWidth(),
         contentPadding = PaddingValues(horizontal = MaterialTheme.spacing.md, vertical = MaterialTheme.spacing.xs),
@@ -137,14 +139,52 @@ private fun CompactTabRow(
     ) {
         items(settingItems, key = { it.textRes }) { item ->
             val isSelected = settingsScreenKey == item.key
-            FilterChip(
-                selected = isSelected,
-                onClick = { navigateTo(item.key) },
-                leadingIcon = { item.icon() },
-                label = { Text(stringResource(item.textRes)) },
-                colors = liquidGlassFilterChipColors(),
-                border = liquidGlassFilterChipBorder(enabled = true, selected = isSelected)
-            )
+            val interactionSource = remember { MutableInteractionSource() }
+            val pillColor = if (isSelected) {
+                MaterialTheme.colorScheme.primary.copy(alpha = 0.28f)
+            } else {
+                unselectedColor
+            }
+            val contentTint = if (isSelected) {
+                MaterialTheme.colorScheme.primary
+            } else {
+                MaterialTheme.colorScheme.onSurface
+            }
+            Surface(
+                shape = CircleShape,
+                color = Color.Transparent,
+                contentColor = contentTint,
+                modifier = Modifier
+                    .apexLiquidPress(interaction = interactionSource)
+                    .liquidGlassSurface(
+                        shape = CircleShape,
+                        containerColor = pillColor,
+                        accentGlowColor = if (isSelected) {
+                            MaterialTheme.colorScheme.primary.copy(alpha = 0.24f)
+                        } else {
+                            Color.Transparent
+                        },
+                        withElevation = false
+                    )
+                    .clickable(
+                        interactionSource = interactionSource,
+                        indication = null
+                    ) { navigateTo(item.key) }
+            ) {
+                Row(
+                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 7.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    CompositionLocalProvider(LocalContentColor provides contentTint) {
+                        item.icon()
+                        Text(
+                            text = stringResource(item.textRes),
+                            style = MaterialTheme.typography.labelLarge
+                        )
+                    }
+                }
+            }
         }
     }
 }

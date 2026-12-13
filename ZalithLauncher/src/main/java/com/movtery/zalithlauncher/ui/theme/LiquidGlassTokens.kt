@@ -42,10 +42,10 @@ object LiquidGlassTokens {
     val NeutralSubGlassLight: Color = Color(0xFFECECF0)
 
     const val PERCENT_SCALE: Float = 100f
-    const val WALLPAPER_MIN_ALPHA: Float = 0.20f
-    const val SHELL_MIN_ALPHA_WALLPAPER: Float = 0.72f
-    const val DENSE_SCREEN_OPACITY_OFFSET: Int = 20
-    const val DENSE_SCREEN_MIN_OPACITY: Int = 65
+    const val WALLPAPER_MIN_ALPHA: Float = 0.16f
+    const val SHELL_MIN_ALPHA_WALLPAPER: Float = 0.26f
+    const val DENSE_SCREEN_OPACITY_OFFSET: Int = 0
+    const val DENSE_SCREEN_MIN_OPACITY: Int = 16
     const val DISABLED_WALLPAPER_ALPHA: Float = 0.58f
     const val CTA_GLASS_ALPHA: Float = 0.85f
     const val CTA_BORDER_ALPHA: Float = 0.48f
