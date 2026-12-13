@@ -35,6 +35,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -1113,7 +1114,7 @@ private fun SettingsShowcaseCropEditorDialog(
                     border = recessedBorder,
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(MaterialTheme.spacing.showcaseEditorHeight)
+                        .aspectRatio(SHOWCASE_CARD_ASPECT_RATIO)
                         .clip(MaterialTheme.shapes.large)
                 ) {
                     Box(
@@ -1121,46 +1122,41 @@ private fun SettingsShowcaseCropEditorDialog(
                             .fillMaxSize()
                             .clip(MaterialTheme.shapes.large)
                             .onSizeChanged { frameSize = it }
-                            .pointerInput(fitMode) {
-                                if (!fitMode) {
-                                    detectTransformGestures { _, pan, zoom, _ ->
-                                        val nextScale = (scale * zoom).coerceIn(SHOWCASE_MIN_SCALE, SHOWCASE_MAX_SCALE)
-                                        val maxNorm = SHOWCASE_BASE_PAN_LIMIT + (nextScale - 1f) / 2f
-                                        val w = frameSize.width.coerceAtLeast(1).toFloat()
-                                        val h = frameSize.height.coerceAtLeast(1).toFloat()
-                                        scale = nextScale
-                                        offsetX = (offsetX + pan.x / w).coerceIn(-maxNorm, maxNorm)
-                                        offsetY = (offsetY + pan.y / h).coerceIn(-maxNorm, maxNorm)
-                                    }
+                            .pointerInput(Unit) {
+                                detectTransformGestures { _, pan, zoom, _ ->
+                                    val nextScale = (scale * zoom).coerceIn(SHOWCASE_MIN_SCALE, SHOWCASE_MAX_SCALE)
+                                    val maxNorm = SHOWCASE_BASE_PAN_LIMIT + (nextScale - 1f).coerceAtLeast(0f) / 2f
+                                    val w = frameSize.width.coerceAtLeast(1).toFloat()
+                                    val h = frameSize.height.coerceAtLeast(1).toFloat()
+                                    scale = nextScale
+                                    offsetX = (offsetX + pan.x / w).coerceIn(-maxNorm, maxNorm)
+                                    offsetY = (offsetY + pan.y / h).coerceIn(-maxNorm, maxNorm)
                                 }
                             }
                     ) {
-                        val appliedScale = if (fitMode) 1f else scale
-                        val tx = if (fitMode) 0f else offsetX * frameSize.width
-                        val ty = if (fitMode) 0f else offsetY * frameSize.height
+                        val tx = offsetX * frameSize.width
+                        val ty = offsetY * frameSize.height
                         Image(
                             painter = painter,
                             contentDescription = null,
                             contentScale = if (fitMode) ContentScale.Fit else ContentScale.Crop,
                             modifier = Modifier
-                                .fillMaxSize()
+                                .matchParentSize()
                                 .graphicsLayer {
-                                    scaleX = appliedScale
-                                    scaleY = appliedScale
+                                    scaleX = scale
+                                    scaleY = scale
                                     translationX = tx
                                     translationY = ty
                                 }
                         )
-                        if (!fitMode) {
-                            val gridColor = Color.White.copy(alpha = LiquidGlassTokens.CROP_GRID_ALPHA)
-                            Canvas(modifier = Modifier.fillMaxSize()) {
-                                val thirdW = size.width / SHOWCASE_GRID_DIVISIONS
-                                val thirdH = size.height / SHOWCASE_GRID_DIVISIONS
-                                drawLine(gridColor, Offset(thirdW, 0f), Offset(thirdW, size.height))
-                                drawLine(gridColor, Offset(thirdW * 2f, 0f), Offset(thirdW * 2f, size.height))
-                                drawLine(gridColor, Offset(0f, thirdH), Offset(size.width, thirdH))
-                                drawLine(gridColor, Offset(0f, thirdH * 2f), Offset(size.width, thirdH * 2f))
-                            }
+                        val gridColor = Color.White.copy(alpha = LiquidGlassTokens.CROP_GRID_ALPHA)
+                        Canvas(modifier = Modifier.matchParentSize()) {
+                            val thirdW = size.width / SHOWCASE_GRID_DIVISIONS
+                            val thirdH = size.height / SHOWCASE_GRID_DIVISIONS
+                            drawLine(gridColor, Offset(thirdW, 0f), Offset(thirdW, size.height))
+                            drawLine(gridColor, Offset(thirdW * 2f, 0f), Offset(thirdW * 2f, size.height))
+                            drawLine(gridColor, Offset(0f, thirdH), Offset(size.width, thirdH))
+                            drawLine(gridColor, Offset(0f, thirdH * 2f), Offset(size.width, thirdH * 2f))
                         }
                     }
                 }
@@ -1170,7 +1166,10 @@ private fun SettingsShowcaseCropEditorDialog(
                     horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.sm)
                 ) {
                     Surface(
-                        onClick = { fitMode = false },
+                        onClick = {
+                            fitMode = false
+                            if (scale < 1f) scale = 1f
+                        },
                         shape = MaterialTheme.shapes.small,
                         color = if (!fitMode) MaterialTheme.colorScheme.primary.copy(
                             alpha = LiquidGlassTokens.SELECTED_PILL_ALPHA_DARK
@@ -1195,7 +1194,6 @@ private fun SettingsShowcaseCropEditorDialog(
                     Surface(
                         onClick = {
                             fitMode = true
-                            scale = 1f
                             offsetX = 0f
                             offsetY = 0f
                         },
@@ -1222,29 +1220,27 @@ private fun SettingsShowcaseCropEditorDialog(
                     }
                 }
 
-                if (!fitMode) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.sm)
-                    ) {
-                        Text(
-                            text = stringResource(R.string.apex_showcase_zoom_label),
-                            style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                        Slider(
-                            value = scale,
-                            onValueChange = { next ->
-                                scale = next
-                                val maxNorm = SHOWCASE_BASE_PAN_LIMIT + (next - 1f) / 2f
-                                offsetX = offsetX.coerceIn(-maxNorm, maxNorm)
-                                offsetY = offsetY.coerceIn(-maxNorm, maxNorm)
-                            },
-                            valueRange = SHOWCASE_MIN_SCALE..SHOWCASE_MAX_SCALE,
-                            modifier = Modifier.weight(1f)
-                        )
-                    }
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.sm)
+                ) {
+                    Text(
+                        text = "${stringResource(R.string.apex_showcase_zoom_label)} ${(scale * SHOWCASE_PERCENT_FACTOR).toInt()}%",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    Slider(
+                        value = scale,
+                        onValueChange = { next ->
+                            scale = next
+                            val maxNorm = SHOWCASE_BASE_PAN_LIMIT + (next - 1f).coerceAtLeast(0f) / 2f
+                            offsetX = offsetX.coerceIn(-maxNorm, maxNorm)
+                            offsetY = offsetY.coerceIn(-maxNorm, maxNorm)
+                        },
+                        valueRange = SHOWCASE_MIN_SCALE..SHOWCASE_MAX_SCALE,
+                        modifier = Modifier.weight(1f)
+                    )
                 }
             }
         },
@@ -1273,7 +1269,9 @@ private fun SettingsShowcaseCropEditorDialog(
     )
 }
 
-private const val SHOWCASE_MIN_SCALE = 1f
+private const val SHOWCASE_MIN_SCALE = 0.4f
 private const val SHOWCASE_MAX_SCALE = 4f
-private const val SHOWCASE_BASE_PAN_LIMIT = 0.5f
+private const val SHOWCASE_BASE_PAN_LIMIT = 0.75f
 private const val SHOWCASE_GRID_DIVISIONS = 3f
+private const val SHOWCASE_CARD_ASPECT_RATIO = 1.45f
+private const val SHOWCASE_PERCENT_FACTOR = 100f

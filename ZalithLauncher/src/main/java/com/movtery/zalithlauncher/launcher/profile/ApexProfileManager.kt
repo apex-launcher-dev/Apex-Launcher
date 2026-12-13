@@ -53,7 +53,7 @@ object ApexProfileManager {
     private const val KEY_CUSTOM_SHOWCASE_OFFSET_X = "custom_showcase_offset_x"
     private const val KEY_CUSTOM_SHOWCASE_OFFSET_Y = "custom_showcase_offset_y"
     private const val KEY_CUSTOM_SHOWCASE_FIT_MODE = "custom_showcase_fit_mode"
-    private const val MIN_SHOWCASE_SCALE = 1f
+    private const val MIN_SHOWCASE_SCALE = 0.4f
     private const val MAX_SHOWCASE_SCALE = 4f
     private const val MAX_SHOWCASE_OFFSET = 1.5f
     private const val MAX_AVATAR_DIMENSION_PX = 512
@@ -287,10 +287,10 @@ object ApexProfileManager {
         fitMode: Boolean
     ) {
         initialize()
-        val safeScale = if (fitMode) 1f else scale.coerceIn(MIN_SHOWCASE_SCALE, MAX_SHOWCASE_SCALE)
-        val maxNormOffset = if (fitMode) 0f else (0.5f + (safeScale - 1f) / 2f).coerceIn(0f, MAX_SHOWCASE_OFFSET)
-        val safeOffsetX = if (fitMode) 0f else offsetX.coerceIn(-maxNormOffset, maxNormOffset)
-        val safeOffsetY = if (fitMode) 0f else offsetY.coerceIn(-maxNormOffset, maxNormOffset)
+        val safeScale = scale.coerceIn(MIN_SHOWCASE_SCALE, MAX_SHOWCASE_SCALE)
+        val maxNormOffset = (0.75f + (safeScale - 1f).coerceAtLeast(0f) / 2f).coerceIn(0.5f, MAX_SHOWCASE_OFFSET)
+        val safeOffsetX = offsetX.coerceIn(-maxNormOffset, maxNormOffset)
+        val safeOffsetY = offsetY.coerceIn(-maxNormOffset, maxNormOffset)
         val prefs = mmkv()
         prefs.encode(KEY_CUSTOM_SHOWCASE_SCALE, safeScale)
         prefs.encode(KEY_CUSTOM_SHOWCASE_OFFSET_X, safeOffsetX)

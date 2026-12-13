@@ -3443,4 +3443,5 @@
     <string name="settings_launcher_home_hero_photo_summary">Pick a custom artwork behind the top-left welcome card on Home</string>
     <string name="settings_launcher_home_showcase_photo_title">Home custom photo</string>
     <string name="settings_launcher_home_showcase_photo_summary">Pick a borderless photo for the Home photo card and adjust its Pan &amp; Zoom</string>
+    <string name="apex_profile_google_chip_guest">Google</string>
 </resources>

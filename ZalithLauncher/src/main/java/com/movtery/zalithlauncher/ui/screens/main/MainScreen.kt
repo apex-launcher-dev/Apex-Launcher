@@ -44,8 +44,10 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -70,19 +72,29 @@ import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.painter.Painter
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation3.runtime.entryProvider
+import coil3.compose.AsyncImagePainter
+import coil3.compose.rememberAsyncImagePainter
+import coil3.request.ImageRequest
+import coil3.request.crossfade
+import coil3.size.Size
 import com.movtery.zalithlauncher.BuildKeys
 import com.movtery.zalithlauncher.R
 import com.movtery.zalithlauncher.coroutine.TaskSystem
 import com.movtery.zalithlauncher.game.version.installed.Version
 import com.movtery.zalithlauncher.game.version.installed.VersionsManager
+import com.movtery.zalithlauncher.launcher.profile.ApexProfileManager
+import com.movtery.zalithlauncher.launcher.profile.ApexProfileState
 import com.movtery.zalithlauncher.path.PathManager
 import com.movtery.zalithlauncher.setting.LauncherSettings
 import com.movtery.zalithlauncher.ui.AndroidStringText
@@ -92,6 +104,7 @@ import com.movtery.zalithlauncher.ui.components.CardTitleLayout
 import com.movtery.zalithlauncher.ui.components.TextRailItem
 import com.movtery.zalithlauncher.ui.components.liquidGlassAmbientBackdrop
 import com.movtery.zalithlauncher.ui.components.liquidGlassContainerColor
+import com.movtery.zalithlauncher.ui.components.rememberRecessedGlassBorder
 import com.movtery.zalithlauncher.ui.guide.sendStartGuideOnce
 import com.movtery.zalithlauncher.ui.screens.BackStackNavKey
 import com.movtery.zalithlauncher.ui.screens.NavStateHost
@@ -174,6 +187,8 @@ fun MainScreen(
 
     val mainScreenKey = screenBackStackModel.mainScreen.currentKey
     val inLauncherScreen = mainScreenKey == null || mainScreenKey is NormalNavKey.LauncherMain
+    LaunchedEffect(Unit) { ApexProfileManager.initialize() }
+    val profileState by ApexProfileManager.state.collectAsStateWithLifecycle()
 
     val isBackgroundValid = LocalBackgroundViewModel.current?.isValid == true
     val launcherBackgroundOpacity = LauncherSettings.launcherBackgroundOpacity.state.toFloat() / 100f
@@ -249,9 +264,16 @@ fun MainScreen(
                     inLauncherScreen = inLauncherScreen,
                     taskRunning = taskRunning,
                     isTasksExpanded = isTaskMenuExpanded,
+                    profileState = profileState,
                     contentColor = onBackgroundColor(),
                     onScreenBack = {
                         screenBackStackModel.mainScreen.backStack.removeFirstOrNull()
+                    },
+                    toAccountScreen = {
+                        screenBackStackModel.mainScreen.removeAndNavigateTo(
+                            removes = screenBackStackModel.clearBeforeNavKeys,
+                            screenKey = NormalNavKey.AccountManage
+                        )
                     },
                     toSettingsScreen = {
                         screenBackStackModel.mainScreen.removeAndNavigateTo(
@@ -326,9 +348,11 @@ private fun <E: TitledNavKey> TopBar(
     inLauncherScreen: Boolean,
     taskRunning: Boolean,
     isTasksExpanded: Boolean,
+    profileState: ApexProfileState,
     modifier: Modifier = Modifier,
     contentColor: Color,
     onScreenBack: () -> Unit,
+    toAccountScreen: () -> Unit,
     toSettingsScreen: () -> Unit,
     toDownloadScreen: () -> Unit,
     toMultiplayerScreen: () -> Unit,
@@ -421,6 +445,11 @@ private fun <E: TitledNavKey> TopBar(
                                 softWrap = softWarp,
                                 maxLines = maxLines
                             )
+                            Spacer(modifier = Modifier.width(6.dp))
+                            TopBarGoogleAccountChip(
+                                profileState = profileState,
+                                onClick = toAccountScreen
+                            )
                         }
                     } else {
                         FestivalTitleText(
@@ -486,6 +515,81 @@ private fun <E: TitledNavKey> TopBar(
                     )
                 }
             }
+        }
+    }
+}
+
+@Composable
+private fun TopBarGoogleAccountChip(
+    profileState: ApexProfileState,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val context = LocalContext.current
+    val avatarSizePx = with(LocalDensity.current) { 20.dp.roundToPx().coerceAtLeast(1) }
+    val googleProfile = profileState.googleProfile
+    val photoUrl = googleProfile?.photoUrl?.takeIf { it.isNotBlank() }
+    val photoPainter = if (photoUrl != null) {
+        val request = remember(context, photoUrl, avatarSizePx) {
+            ImageRequest.Builder(context)
+                .data(photoUrl)
+                .size(Size(avatarSizePx, avatarSizePx))
+                .crossfade(true)
+                .build()
+        }
+        rememberAsyncImagePainter(model = request)
+    } else {
+        null
+    }
+    val photoState = photoPainter?.state?.collectAsStateWithLifecycle()?.value
+    val chipSurfaceColor = liquidGlassContainerColor(
+        baseColor = MaterialTheme.colorScheme.surfaceContainerLow,
+        isSubSurface = true
+    )
+
+    Surface(
+        onClick = onClick,
+        shape = CircleShape,
+        color = chipSurfaceColor,
+        border = rememberRecessedGlassBorder(),
+        modifier = modifier.height(26.dp)
+    ) {
+        Row(
+            modifier = Modifier.padding(start = 3.dp, end = 10.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(6.dp)
+        ) {
+            Box(
+                modifier = Modifier
+                    .size(20.dp)
+                    .clip(CircleShape)
+                    .background(MaterialTheme.colorScheme.surfaceContainerHigh),
+                contentAlignment = Alignment.Center
+            ) {
+                if (photoPainter != null && photoState is AsyncImagePainter.State.Success) {
+                    Image(
+                        painter = photoPainter,
+                        contentDescription = null,
+                        contentScale = ContentScale.Crop,
+                        modifier = Modifier.fillMaxSize()
+                    )
+                } else {
+                    Icon(
+                        painter = painterResource(R.drawable.ic_person_filled),
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.size(14.dp)
+                    )
+                }
+            }
+            Text(
+                text = googleProfile?.displayName ?: stringResource(R.string.apex_profile_google_chip_guest),
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.onSurface,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.widthIn(max = 140.dp)
+            )
         }
     }
 }

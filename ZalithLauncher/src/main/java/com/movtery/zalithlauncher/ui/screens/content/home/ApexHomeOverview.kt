@@ -54,7 +54,6 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -87,18 +86,19 @@ import com.movtery.zalithlauncher.R
 import com.movtery.zalithlauncher.setting.LauncherSettings
 import com.movtery.zalithlauncher.setting.enums.HomeRightWidgetMode
 import com.movtery.zalithlauncher.game.account.Account
+import com.movtery.zalithlauncher.game.account.getAccountTypeName
 import com.movtery.zalithlauncher.game.version.installed.Version
 import com.movtery.zalithlauncher.launcher.media.ActiveMediaState
 import com.movtery.zalithlauncher.launcher.media.MediaPlaybackMonitor
 import com.movtery.zalithlauncher.launcher.news.NewsItem
 import com.movtery.zalithlauncher.launcher.news.NewsUiState
 import com.movtery.zalithlauncher.launcher.profile.ApexProfileState
-import com.movtery.zalithlauncher.ui.components.ApexProfileAvatar
 import com.movtery.zalithlauncher.ui.components.liquidGlassContainerColor
 import com.movtery.zalithlauncher.ui.components.liquidGlassGlossyButtonOverlay
 import com.movtery.zalithlauncher.ui.components.liquidGlassSurface
 import com.movtery.zalithlauncher.ui.components.rememberRecessedGlassBorder
 import com.movtery.zalithlauncher.ui.guide.GuideKeys
+import com.movtery.zalithlauncher.ui.screens.content.elements.PlayerFace
 import com.movtery.zalithlauncher.ui.screens.content.elements.VersionIconImage
 import com.movtery.zalithlauncher.ui.theme.LiquidGlassTokens
 import com.movtery.zalithlauncher.ui.theme.spacing
@@ -107,7 +107,6 @@ import com.movtery.zalithlauncher.utils.device.GpuDetector
 import com.movtery.zalithlauncher.utils.device.GpuInfo
 import com.movtery.zalithlauncher.utils.device.SystemTelemetryReader
 import com.movtery.zalithlauncher.utils.file.formatFileSize
-import com.movtery.zalithlauncher.utils.string.maskEmailAddress
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.File
@@ -231,7 +230,6 @@ fun ApexHomeOverview(
 
                     AccountProfileCard(
                         account = account,
-                        profileState = profileState,
                         compactMode = isCompactHeight,
                         onAccountClick = onAccountClick,
                         modifier = Modifier
@@ -303,7 +301,6 @@ fun ApexHomeOverview(
                 )
                 AccountProfileCard(
                     account = account,
-                    profileState = profileState,
                     compactMode = isCompactHeight,
                     onAccountClick = onAccountClick
                 )
@@ -790,7 +787,6 @@ private fun PlayVersionCard(
 @Composable
 private fun AccountProfileCard(
     account: Account?,
-    profileState: ApexProfileState,
     compactMode: Boolean,
     onAccountClick: () -> Unit,
     modifier: Modifier = Modifier,
@@ -803,7 +799,6 @@ private fun AccountProfileCard(
         isSubSurface = true
     )
     val recessedBorder = rememberRecessedGlassBorder()
-    var revealEmail by rememberSaveable { mutableStateOf(false) }
 
     Surface(
         modifier = modifier
@@ -829,7 +824,7 @@ private fun AccountProfileCard(
                 .fillMaxSize()
                 .clickable(onClick = onAccountClick)
                 .padding(if (compactMode) MaterialTheme.spacing.md else MaterialTheme.spacing.lg),
-            verticalArrangement = Arrangement.SpaceBetween
+            verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.md)
         ) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -873,23 +868,40 @@ private fun AccountProfileCard(
             }
 
             Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(top = MaterialTheme.spacing.sm),
+                modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.md)
             ) {
-                ApexProfileAvatar(
-                    profileState = profileState,
-                    account = account,
-                    avatarSize = MaterialTheme.spacing.avatarLg
-                )
+                Surface(
+                    modifier = Modifier.size(MaterialTheme.spacing.avatarLg),
+                    shape = MaterialTheme.shapes.medium,
+                    color = subSurfaceColor,
+                    border = recessedBorder
+                ) {
+                    Box(contentAlignment = Alignment.Center) {
+                        if (account != null) {
+                            PlayerFace(
+                                modifier = Modifier
+                                    .fillMaxSize()
+                                    .clip(MaterialTheme.shapes.medium),
+                                account = account,
+                                avatarSize = MaterialTheme.spacing.avatarLg
+                            )
+                        } else {
+                            Icon(
+                                painter = painterResource(R.drawable.ic_person_filled),
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.primary,
+                                modifier = Modifier.size(MaterialTheme.spacing.iconLg)
+                            )
+                        }
+                    }
+                }
                 Column(
                     modifier = Modifier.weight(HALF_ROW_WEIGHT),
                     verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.xxs)
                 ) {
                     val primaryName = account?.username
-                        ?: profileState.googleProfile?.displayName
                         ?: stringResource(R.string.apex_profile_not_logged)
                     Text(
                         text = primaryName,
@@ -898,45 +910,20 @@ private fun AccountProfileCard(
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
                     )
-                    val googleEmail = profileState.googleProfile?.email
-                    if (googleEmail != null) {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.xs)
-                        ) {
-                            Text(
-                                text = if (revealEmail) googleEmail else maskEmailAddress(googleEmail),
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurface.copy(
-                                    alpha = LiquidGlassTokens.SECONDARY_TEXT_ALPHA
-                                ),
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis,
-                                modifier = Modifier.weight(HALF_ROW_WEIGHT, fill = false)
-                            )
-                            Icon(
-                                painter = painterResource(
-                                    if (revealEmail) R.drawable.ic_visibility_off_outlined
-                                    else R.drawable.ic_visibility_outlined
-                                ),
-                                contentDescription = stringResource(R.string.apex_home_toggle_email_cd),
-                                tint = MaterialTheme.colorScheme.primary,
-                                modifier = Modifier
-                                    .size(MaterialTheme.spacing.iconSm)
-                                    .clickable { revealEmail = !revealEmail }
-                            )
-                        }
+                    val secondaryLabel = if (account != null) {
+                        getAccountTypeName(account)
                     } else {
-                        Text(
-                            text = stringResource(R.string.apex_home_tap_manage_account),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurface.copy(
-                                alpha = LiquidGlassTokens.SECONDARY_TEXT_ALPHA
-                            ),
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis
-                        )
+                        stringResource(R.string.apex_home_tap_manage_account)
                     }
+                    Text(
+                        text = secondaryLabel,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurface.copy(
+                            alpha = LiquidGlassTokens.SECONDARY_TEXT_ALPHA
+                        ),
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
                 }
             }
         }
@@ -1420,9 +1407,9 @@ private fun CustomShowcaseCard(
     val hasShowcasePhoto = showcasePainter != null && showcaseState is AsyncImagePainter.State.Success
 
     val previewHeight = if (compactMode) {
-        MaterialTheme.spacing.showcaseCompactHeight
+        MaterialTheme.spacing.bentoBottomCompactHeight
     } else {
-        MaterialTheme.spacing.showcaseHeight
+        MaterialTheme.spacing.bentoBottomMinHeight
     }
 
     Box(
@@ -1435,15 +1422,15 @@ private fun CustomShowcaseCard(
     ) {
         if (hasShowcasePhoto && showcasePainter != null) {
             val fitMode = profileState.customShowcaseFitMode
-            val appliedScale = if (fitMode) 1f else profileState.customShowcaseScale
-            val tx = if (fitMode) 0f else profileState.customShowcaseOffsetX * previewSize.width
-            val ty = if (fitMode) 0f else profileState.customShowcaseOffsetY * previewSize.height
+            val appliedScale = profileState.customShowcaseScale
+            val tx = profileState.customShowcaseOffsetX * previewSize.width
+            val ty = profileState.customShowcaseOffsetY * previewSize.height
             Image(
                 painter = showcasePainter,
                 contentDescription = stringResource(R.string.apex_showcase_title),
                 contentScale = if (fitMode) ContentScale.Fit else ContentScale.Crop,
                 modifier = Modifier
-                    .fillMaxSize()
+                    .matchParentSize()
                     .graphicsLayer {
                         scaleX = appliedScale
                         scaleY = appliedScale
