@@ -341,7 +341,7 @@ fun RendererSettingsScreen(
                                     IconButton(
                                         onClick = {
                                             DriverPluginManager.deleteImportedDriver(driverContext, selectedDriver.id)
-                                            RendererSettings.vulkanDriver.save(RendererSettings.vulkanDriver.defaultValue)
+                                            RendererSettings.vulkanDriver.save(DriverPluginManager.defaultDriverIdForGpu())
                                             driverRevision++
                                         }
                                     ) {

@@ -187,24 +187,52 @@ object DriverPluginManager: ApkPluginManager() {
 
     fun hasPanvkDriver(): Boolean = driverList.any { it.isPanvk }
 
+    fun hasBuiltInPanvk(context: Context): Boolean =
+        File(context.applicationInfo.nativeLibraryDir, DEFAULT_PANVK_DRIVER_LIB).isFile
+
+    fun defaultDriverIdForGpu(
+        gpuInfo: GpuInfo = GpuDetector.detectGpu(),
+        sdkInt: Int = Build.VERSION.SDK_INT,
+    ): String {
+        if (gpuInfo.isMali && gpuInfo.supportsPanvk && sdkInt >= PANVK_MIN_API && driverList.any { it.id == DEFAULT_PANVK_DRIVER_ID }) {
+            return DEFAULT_PANVK_DRIVER_ID
+        }
+        return RendererSettings.vulkanDriver.defaultValue
+    }
+
     /**
-     * Initializes built-in Turnip and reloads any imported ZIP Vulkan drivers (such as PanVK).
+     * Initializes built-in Turnip and PanVK, and reloads any imported ZIP Vulkan drivers.
      */
     fun initDriver(context: Context) {
         driverList.clear()
-        val applicationInfo = context.applicationInfo
+        val nativeLibDir = context.applicationInfo.nativeLibraryDir
         driverList.add(
             Driver(
                 id = RendererSettings.vulkanDriver.defaultValue,
                 appName = "",
                 appVersion = "",
                 name = "Turnip 24.3.4",
-                path = applicationInfo.nativeLibraryDir,
+                path = nativeLibDir,
                 isLauncher = true,
                 libraryName = DEFAULT_DRIVER_LIB,
                 gpu = DriverGpu.ADRENO
             )
         )
+        if (File(nativeLibDir, DEFAULT_PANVK_DRIVER_LIB).isFile) {
+            driverList.add(
+                Driver(
+                    id = DEFAULT_PANVK_DRIVER_ID,
+                    appName = "JimVulkan",
+                    appVersion = "Mesa 27.0.0-devel-r10",
+                    name = "PanVK Mali (Mesa 27.0.0)",
+                    summary = "Built-in • Mali Bifrost/Valhall/5th-Gen (API 31+) • Vulkan 1.3.363",
+                    path = nativeLibDir,
+                    isLauncher = true,
+                    libraryName = DEFAULT_PANVK_DRIVER_LIB,
+                    gpu = DriverGpu.MALI
+                )
+            )
+        }
         loadImportedDrivers(context)
     }
 

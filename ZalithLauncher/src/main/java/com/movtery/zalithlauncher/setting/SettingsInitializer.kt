@@ -19,6 +19,9 @@
 package com.movtery.zalithlauncher.setting
 
 import android.content.Context
+import android.os.Build
+import com.movtery.zalithlauncher.game.plugin.driver.DEFAULT_PANVK_DRIVER_ID
+import com.movtery.zalithlauncher.game.plugin.driver.DriverPluginManager
 import com.movtery.zalithlauncher.game.renderer.config.GlobalRendererConfigStore
 import com.movtery.zalithlauncher.game.renderer.mali.MaliRendererAdvisor
 import com.movtery.zalithlauncher.game.renderer.renderers.MobileGluesRenderer
@@ -55,15 +58,35 @@ fun loadAllSettings(context: Context, reloadAll: Boolean = false) {
         GameSettings.jvmArgs.save(jvmArgs.replace(arg, ""))
     }
 
-    if (RendererSettings.renderer.getValue().isEmpty() && gpuInfo != null && gpuInfo.isMali) {
+    if (RendererSettings.renderer.getValue().isEmpty() && gpuInfo != null) {
         runCatching {
-            RendererSettings.renderer.save(MobileGluesRenderer.getUniqueIdentifier())
-            RendererSettings.zinkPreferSystemDriver.save(true)
-            MaliRendererAdvisor.applyMobileGluesPreset(
-                gpuInfo = gpuInfo,
-                vulkanCaps = null,
-                store = GlobalRendererConfigStore
-            )
+            when {
+                gpuInfo.isMali -> {
+                    RendererSettings.renderer.save(MobileGluesRenderer.getUniqueIdentifier())
+                    val canUseBuiltInPanvk = gpuInfo.supportsPanvk &&
+                        Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
+                        DriverPluginManager.hasBuiltInPanvk(context)
+                    if (canUseBuiltInPanvk) {
+                        RendererSettings.vulkanDriver.save(DEFAULT_PANVK_DRIVER_ID)
+                        RendererSettings.zinkPreferSystemDriver.save(false)
+                    } else {
+                        RendererSettings.zinkPreferSystemDriver.save(true)
+                    }
+                    MaliRendererAdvisor.applyMobileGluesPreset(
+                        gpuInfo = gpuInfo,
+                        vulkanCaps = null,
+                        store = GlobalRendererConfigStore
+                    )
+                }
+                gpuInfo.isAdreno -> {
+                    RendererSettings.vulkanDriver.save(RendererSettings.vulkanDriver.defaultValue)
+                    RendererSettings.zinkPreferSystemDriver.save(false)
+                }
+                else -> {
+                    // PowerVR, Xclipse, or other GPUs: prefer system Vulkan/GLES driver
+                    RendererSettings.zinkPreferSystemDriver.save(true)
+                }
+            }
         }
     }
 }

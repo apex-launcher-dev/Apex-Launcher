@@ -24,6 +24,10 @@ import com.movtery.zalithlauncher.game.plugin.Plugin
 /** Built-in Turnip Vulkan driver library filename */
 const val DEFAULT_DRIVER_LIB = "libvulkan_freedreno.so"
 
+/** Built-in PanVK Vulkan driver id and library filename */
+const val DEFAULT_PANVK_DRIVER_ID = "default panvk"
+const val DEFAULT_PANVK_DRIVER_LIB = "libvulkan_panfrost.so"
+
 /**
  * Target GPU family for a Vulkan driver plugin, used to gate native loading.
  */
