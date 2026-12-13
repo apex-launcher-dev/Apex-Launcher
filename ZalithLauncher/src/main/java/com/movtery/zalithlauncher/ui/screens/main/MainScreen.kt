@@ -115,6 +115,7 @@ import com.movtery.zalithlauncher.ui.screens.TitledNavKey
 import com.movtery.zalithlauncher.ui.screens.content.AccountManageScreen
 import com.movtery.zalithlauncher.ui.screens.content.DownloadScreen
 import com.movtery.zalithlauncher.ui.screens.content.FileSelectorScreen
+import com.movtery.zalithlauncher.ui.screens.content.FirstLoginMenu
 import com.movtery.zalithlauncher.ui.screens.content.LauncherScreen
 import com.movtery.zalithlauncher.ui.screens.content.LicenseScreen
 import com.movtery.zalithlauncher.ui.screens.content.LogViewScreen
@@ -272,7 +273,7 @@ fun MainScreen(
                     toAccountScreen = {
                         screenBackStackModel.mainScreen.removeAndNavigateTo(
                             removes = screenBackStackModel.clearBeforeNavKeys,
-                            screenKey = NormalNavKey.AccountManager
+                            screenKey = NormalNavKey.AccountManager(FirstLoginMenu.NONE)
                         )
                     },
                     toSettingsScreen = {
