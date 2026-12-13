@@ -52,6 +52,7 @@ const val URL_MINECRAFT_ASSETS_INDEX: String = "https://launchermeta.mojang.com/
 const val URL_MINECRAFT_PURCHASE = "https://www.xbox.com/games/store/minecraft-java-bedrock-edition-for-pc/9nxp44l49shj"
 const val URL_PROJECT: String = "https://github.com/apex-launcher-dev/Apex-Launcher"
 const val URL_DEVELOPER: String = "https://github.com/apex-launcher-dev"
+const val URL_APEX_RELEASES_API: String = "https://api.github.com/repos/apex-launcher-dev/Apex-Launcher/releases/latest"
 const val URL_PROJECT_INFO: String = "https://api.github.com/repos/ZalithLauncher/Zalith-Info/contents"
 const val URL_PROJECT_INFO_GITEE: String = "https://gitee.com/movtery/Zalith-Info/raw/main"
 const val URL_PROJECT_INFO_MIAWA: String = "https://repo.miawa.cn/zalith-info"

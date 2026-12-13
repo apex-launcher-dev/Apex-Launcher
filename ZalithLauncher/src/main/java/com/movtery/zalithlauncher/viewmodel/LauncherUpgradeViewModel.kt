@@ -40,7 +40,8 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.movtery.zalithlauncher.BuildConfig
 import com.movtery.zalithlauncher.R
-import com.movtery.zalithlauncher.projectInfoSources
+import com.movtery.zalithlauncher.path.GLOBAL_CLIENT
+import com.movtery.zalithlauncher.path.URL_APEX_RELEASES_API
 import com.movtery.zalithlauncher.ui.components.MarqueeText
 import com.movtery.zalithlauncher.ui.components.SimpleListDialog
 import com.movtery.zalithlauncher.ui.screens.content.elements.DisabledAlpha
@@ -50,13 +51,17 @@ import com.movtery.zalithlauncher.upgrade.RemoteData
 import com.movtery.zalithlauncher.upgrade.TooFrequentOperationException
 import com.movtery.zalithlauncher.upgrade.UpgradePrefs
 import com.movtery.zalithlauncher.utils.logging.Logger
-import com.movtery.zalithlauncher.utils.network.fetchJsonFromSources
+import com.movtery.zalithlauncher.utils.network.safeBodyAsJson
+import com.movtery.zalithlauncher.utils.network.withRetry
+import io.ktor.client.request.get
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
+import kotlinx.serialization.SerialName
+import kotlinx.serialization.Serializable
 import java.util.concurrent.TimeUnit
 
 private const val TAG = "LauncherUpgradeVM"
@@ -174,14 +179,17 @@ class LauncherUpgradeViewModel: ViewModel() {
     }
 
     /**
-     * 从远端获取最新的启动器信息
+     * 从 Apex Launcher GitHub Releases 获取最新的启动器信息
      */
     private suspend fun fetchRemoteData(): RemoteData? {
         return withContext(Dispatchers.IO) {
             runCatching {
-                fetchJsonFromSources(
-                    sources = projectInfoSources("v2/latest_version_md.json"),
-                    deserializer = RemoteData.serializer()
+                val release = withRetry(logTag = "ApexReleaseCheck", maxRetries = 2) {
+                    GLOBAL_CLIENT.get(URL_APEX_RELEASES_API).safeBodyAsJson<GithubReleaseApi>()
+                }
+                release.toRemoteData(
+                    currentVersionName = BuildConfig.VERSION_NAME,
+                    currentVersionCode = BuildConfig.VERSION_CODE
                 )
             }.getOrElse { e ->
                 if (e is CancellationException) throw e
@@ -335,4 +343,93 @@ private fun CloudDriveLayout(
             )
         }
     }
+}
+
+@Serializable
+internal data class GithubReleaseApi(
+    @SerialName("tag_name")
+    val tagName: String,
+    @SerialName("name")
+    val name: String = "",
+    @SerialName("published_at")
+    val publishedAt: String = "",
+    @SerialName("body")
+    val body: String = "",
+    @SerialName("prerelease")
+    val prerelease: Boolean = false,
+    @SerialName("draft")
+    val draft: Boolean = false,
+    @SerialName("assets")
+    val assets: List<Asset> = emptyList()
+) {
+    @Serializable
+    data class Asset(
+        @SerialName("name")
+        val name: String,
+        @SerialName("browser_download_url")
+        val downloadUrl: String,
+        @SerialName("size")
+        val size: Long = 0L
+    )
+}
+
+internal fun GithubReleaseApi.toRemoteData(
+    currentVersionName: String,
+    currentVersionCode: Int
+): RemoteData {
+    val cleanVersion = tagName.trim().removePrefix("v").removePrefix("V")
+    val isAppRelease = !draft &&
+        !prerelease &&
+        !cleanVersion.startsWith("runtimes-", ignoreCase = true)
+    val remoteCode = if (isAppRelease && isNewerReleaseVersion(cleanVersion, currentVersionName)) {
+        currentVersionCode + 1
+    } else {
+        currentVersionCode
+    }
+    val apkFiles = assets
+        .filter { it.name.endsWith(".apk", ignoreCase = true) }
+        .map { asset ->
+            RemoteData.RemoteFile(
+                fileName = asset.name,
+                uri = asset.downloadUrl,
+                arch = parseReleaseApkArch(asset.name),
+                size = asset.size
+            )
+        }
+    val releaseNotes = body.ifBlank { name.ifBlank { cleanVersion } }
+    return RemoteData(
+        code = remoteCode,
+        version = cleanVersion,
+        createdAt = publishedAt,
+        files = apkFiles,
+        defaultBody = RemoteData.RemoteBody(language = "en", markdown = releaseNotes),
+        bodies = emptyList()
+    )
+}
+
+internal fun isNewerReleaseVersion(remoteVersion: String, localVersion: String): Boolean {
+    val remoteParts = parseNumericVersionParts(remoteVersion)
+    val localParts = parseNumericVersionParts(localVersion)
+    if (remoteParts.isEmpty() || localParts.isEmpty()) return false
+    val maxLen = maxOf(remoteParts.size, localParts.size)
+    for (i in 0 until maxLen) {
+        val r = remoteParts.getOrElse(i) { 0 }
+        val l = localParts.getOrElse(i) { 0 }
+        if (r != l) return r > l
+    }
+    return false
+}
+
+private fun parseNumericVersionParts(version: String): List<Int> {
+    val base = version.trim().removePrefix("v").removePrefix("V").substringBefore('-')
+    if (base.isBlank()) return emptyList()
+    return base.split('.').mapNotNull { it.toIntOrNull() }
+}
+
+internal fun parseReleaseApkArch(fileName: String): RemoteData.RemoteFile.Arch = when {
+    fileName.contains("arm64-v8a", ignoreCase = true) -> RemoteData.RemoteFile.Arch.ARM64
+    fileName.contains("armeabi-v7a", ignoreCase = true) -> RemoteData.RemoteFile.Arch.ARM
+    fileName.contains("x86_64", ignoreCase = true) -> RemoteData.RemoteFile.Arch.X86_64
+    fileName.contains("x86", ignoreCase = true) -> RemoteData.RemoteFile.Arch.X86
+    else -> RemoteData.RemoteFile.Arch.ALL
 }
