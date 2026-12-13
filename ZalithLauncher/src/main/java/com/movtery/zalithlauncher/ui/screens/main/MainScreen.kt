@@ -397,7 +397,7 @@ private fun <E: TitledNavKey> TopBar(
                 if (parent == null) {
                     if (festivals.isEmpty()) {
                         val accentMode = LauncherSettings.accentColorMode.state
-                        val colorTheme = LauncherSettings.colorTheme.state
+                        val colorTheme = LauncherSettings.launcherColorTheme.state
                         val useMonochromeBrand = accentMode != AccentColorMode.APEX_CRIMSON ||
                             colorTheme != ColorThemeType.APEX_CRIMSON
                         Row(
