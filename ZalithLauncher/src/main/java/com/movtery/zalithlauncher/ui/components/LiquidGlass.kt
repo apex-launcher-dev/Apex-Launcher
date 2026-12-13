@@ -100,13 +100,8 @@ fun liquidGlassContainerColor(
     } else {
         anchorColor
     }
-    val minAlpha = if (isSubSurface) {
-        LiquidGlassTokens.WALLPAPER_SUB_MIN_ALPHA
-    } else {
-        LiquidGlassTokens.WALLPAPER_MIN_ALPHA
-    }
     val opacityFraction = (resolvedSurfaceOpacityPercent() / LiquidGlassTokens.PERCENT_SCALE)
-        .coerceIn(minAlpha, 1f)
+        .coerceIn(LiquidGlassTokens.WALLPAPER_MIN_ALPHA, 1f)
     val resolvedAlpha = when {
         hasWallpaper && isShell -> opacityFraction.coerceAtLeast(LiquidGlassTokens.SHELL_MIN_ALPHA_WALLPAPER)
         hasWallpaper -> opacityFraction
@@ -470,17 +465,9 @@ fun Modifier.liquidGlassSurface(
                 end = Offset(size.width.coerceAtLeast(1f), size.height.coerceAtLeast(1f))
             )
             val outline = shape.createOutline(size, layoutDirection, this)
-            val scrimColor = if (hasWallpaper && isDark) {
-                LiquidGlassTokens.NeutralGlassDark.copy(alpha = LiquidGlassTokens.WALLPAPER_SCRIM_BOOST_DARK)
-            } else {
-                Color.Transparent
-            }
             onDrawBehind {
                 if (drawBaseFill) {
                     drawOutline(outline = outline, color = containerColor)
-                }
-                if (scrimColor.alpha > 0f) {
-                    drawOutline(outline = outline, color = scrimColor)
                 }
                 if (tintBrush != null) {
                     drawRect(brush = tintBrush, size = Size(size.width, size.height))
