@@ -19,14 +19,9 @@
 
 package com.movtery.zalithlauncher.ui.screens.content.home
 
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.PickVisualMediaRequest
-import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.gestures.detectTransformGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -43,7 +38,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.HorizontalDivider
@@ -51,38 +45,31 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Slider
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.luminance
-import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntSize
@@ -105,7 +92,6 @@ import com.movtery.zalithlauncher.launcher.media.ActiveMediaState
 import com.movtery.zalithlauncher.launcher.media.MediaPlaybackMonitor
 import com.movtery.zalithlauncher.launcher.news.NewsItem
 import com.movtery.zalithlauncher.launcher.news.NewsUiState
-import com.movtery.zalithlauncher.launcher.profile.ApexProfileManager
 import com.movtery.zalithlauncher.launcher.profile.ApexProfileState
 import com.movtery.zalithlauncher.ui.components.ApexProfileAvatar
 import com.movtery.zalithlauncher.ui.components.liquidGlassContainerColor
@@ -123,7 +109,6 @@ import com.movtery.zalithlauncher.utils.device.SystemTelemetryReader
 import com.movtery.zalithlauncher.utils.file.formatFileSize
 import com.movtery.zalithlauncher.utils.string.maskEmailAddress
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
 
@@ -256,16 +241,17 @@ fun ApexHomeOverview(
 
                     when (rightWidgetMode) {
                         HomeRightWidgetMode.CUSTOM_PHOTO -> {
-                            CustomShowcaseCard(
-                                profileState = profileState,
-                                compactMode = isCompactHeight,
-                                onHideWidget = {
-                                    LauncherSettings.homeRightWidgetMode.save(HomeRightWidgetMode.HIDDEN)
-                                },
-                                modifier = Modifier
-                                    .weight(LiquidGlassTokens.BENTO_SIDE_WEIGHT)
-                                    .fillMaxHeight()
-                            )
+                            if (profileState.customShowcasePath != null) {
+                                CustomShowcaseCard(
+                                    profileState = profileState,
+                                    compactMode = isCompactHeight,
+                                    modifier = Modifier
+                                        .weight(LiquidGlassTokens.BENTO_SIDE_WEIGHT)
+                                        .fillMaxHeight()
+                                )
+                            } else {
+                                Spacer(modifier = Modifier.weight(LiquidGlassTokens.BENTO_SIDE_WEIGHT))
+                            }
                         }
                         HomeRightWidgetMode.DISCORD_NEWS -> {
                             DiscordNewsCard(
@@ -323,13 +309,12 @@ fun ApexHomeOverview(
                 )
                 when (rightWidgetMode) {
                     HomeRightWidgetMode.CUSTOM_PHOTO -> {
-                        CustomShowcaseCard(
-                            profileState = profileState,
-                            compactMode = isCompactHeight,
-                            onHideWidget = {
-                                LauncherSettings.homeRightWidgetMode.save(HomeRightWidgetMode.HIDDEN)
-                            }
-                        )
+                        if (profileState.customShowcasePath != null) {
+                            CustomShowcaseCard(
+                                profileState = profileState,
+                                compactMode = isCompactHeight
+                            )
+                        }
                     }
                     HomeRightWidgetMode.DISCORD_NEWS -> {
                         DiscordNewsCard(
@@ -365,16 +350,6 @@ private fun HeroBannerCard(
     modifier: Modifier = Modifier,
 ) {
     val context = LocalContext.current
-    val scope = rememberCoroutineScope()
-    val heroPhotoPicker = rememberLauncherForActivityResult(
-        contract = ActivityResultContracts.PickVisualMedia()
-    ) { uri ->
-        if (uri != null) {
-            scope.launch {
-                ApexProfileManager.importCustomHero(context, uri)
-            }
-        }
-    }
 
     val cardContainerColor = liquidGlassContainerColor(
         baseColor = MaterialTheme.colorScheme.surfaceContainerHigh
@@ -575,46 +550,6 @@ private fun HeroBannerCard(
                                 style = MaterialTheme.typography.labelMedium,
                                 maxLines = 1
                             )
-                        }
-                    }
-
-                    Surface(
-                        shape = CircleShape,
-                        color = subSurfaceColor,
-                        border = recessedBorder,
-                        modifier = Modifier.size(MaterialTheme.spacing.floatingIconSize),
-                        onClick = {
-                            heroPhotoPicker.launch(
-                                PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
-                            )
-                        }
-                    ) {
-                        Box(contentAlignment = Alignment.Center) {
-                            Icon(
-                                painter = painterResource(R.drawable.ic_image_outlined),
-                                contentDescription = stringResource(R.string.apex_home_hero_pick_photo_cd),
-                                tint = MaterialTheme.colorScheme.onSurface,
-                                modifier = Modifier.size(MaterialTheme.spacing.iconSm)
-                            )
-                        }
-                    }
-
-                    if (profileState.customHeroPath != null) {
-                        Surface(
-                            shape = CircleShape,
-                            color = subSurfaceColor,
-                            border = recessedBorder,
-                            modifier = Modifier.size(MaterialTheme.spacing.floatingIconSize),
-                            onClick = { ApexProfileManager.clearCustomHero() }
-                        ) {
-                            Box(contentAlignment = Alignment.Center) {
-                                Icon(
-                                    painter = painterResource(R.drawable.ic_delete_outlined),
-                                    contentDescription = stringResource(R.string.apex_home_hero_clear_photo_cd),
-                                    tint = MaterialTheme.colorScheme.error,
-                                    modifier = Modifier.size(MaterialTheme.spacing.iconSm)
-                                )
-                            }
                         }
                     }
                 }
@@ -1464,26 +1399,10 @@ private fun NowPlayingMediaCard(
 private fun CustomShowcaseCard(
     profileState: ApexProfileState,
     compactMode: Boolean,
-    onHideWidget: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val context = LocalContext.current
-    val scope = rememberCoroutineScope()
-    var showCropEditor by remember { mutableStateOf(false) }
     var previewSize by remember { mutableStateOf(IntSize.Zero) }
-
-    val showcasePicker = rememberLauncherForActivityResult(
-        contract = ActivityResultContracts.PickVisualMedia()
-    ) { uri ->
-        if (uri != null) {
-            scope.launch {
-                val res = ApexProfileManager.importCustomShowcase(context, uri)
-                if (res.isSuccess) {
-                    showCropEditor = true
-                }
-            }
-        }
-    }
 
     val showcaseFile = remember(profileState.customShowcasePath) {
         profileState.customShowcasePath?.takeIf { it.isNotBlank() }?.let(::File)
@@ -1500,38 +1419,6 @@ private fun CustomShowcaseCard(
     val showcaseState = showcasePainter?.state?.collectAsStateWithLifecycle()?.value
     val hasShowcasePhoto = showcasePainter != null && showcaseState is AsyncImagePainter.State.Success
 
-    if (showCropEditor && showcasePainter != null && profileState.customShowcasePath != null) {
-        ShowcaseCropEditorDialog(
-            painter = showcasePainter,
-            initialScale = profileState.customShowcaseScale,
-            initialOffsetX = profileState.customShowcaseOffsetX,
-            initialOffsetY = profileState.customShowcaseOffsetY,
-            initialFitMode = profileState.customShowcaseFitMode,
-            onDismiss = { showCropEditor = false },
-            onChangePhoto = {
-                showCropEditor = false
-                showcasePicker.launch(
-                    PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
-                )
-            },
-            onClearPhoto = {
-                ApexProfileManager.clearCustomShowcase()
-                showCropEditor = false
-            },
-            onHideWidget = {
-                showCropEditor = false
-                onHideWidget()
-            },
-            onSave = { scale, offsetX, offsetY, fitMode ->
-                ApexProfileManager.saveShowcaseTransform(scale, offsetX, offsetY, fitMode)
-                showCropEditor = false
-            }
-        )
-    }
-
-    val emptyContainerColor = liquidGlassContainerColor(
-        baseColor = MaterialTheme.colorScheme.surfaceContainerHigh
-    )
     val previewHeight = if (compactMode) {
         MaterialTheme.spacing.showcaseCompactHeight
     } else {
@@ -1543,22 +1430,6 @@ private fun CustomShowcaseCard(
             .fillMaxWidth()
             .heightIn(min = previewHeight)
             .clip(MaterialTheme.shapes.extraLarge)
-            .then(
-                if (hasShowcasePhoto) {
-                    Modifier
-                } else {
-                    Modifier.background(emptyContainerColor)
-                }
-            )
-            .clickable {
-                if (hasShowcasePhoto) {
-                    showCropEditor = true
-                } else {
-                    showcasePicker.launch(
-                        PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
-                    )
-                }
-            }
             .onSizeChanged { previewSize = it },
         contentAlignment = Alignment.Center
     ) {
@@ -1580,279 +1451,8 @@ private fun CustomShowcaseCard(
                         translationY = ty
                     }
             )
-        } else {
-            Icon(
-                painter = painterResource(R.drawable.ic_photo_library_outlined),
-                contentDescription = stringResource(R.string.apex_showcase_pick_button),
-                tint = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.size(MaterialTheme.spacing.section)
-            )
-        }
-
-        // Single floating circular button at TopEnd so changing photo is always obvious & 1-tap
-        Surface(
-            onClick = {
-                showcasePicker.launch(
-                    PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
-                )
-            },
-            shape = CircleShape,
-            color = LiquidGlassTokens.NeutralGlassDark.copy(alpha = LiquidGlassTokens.FLOATING_CHIP_ALPHA),
-            border = rememberRecessedGlassBorder(),
-            modifier = Modifier
-                .align(Alignment.TopEnd)
-                .padding(MaterialTheme.spacing.sm)
-                .size(MaterialTheme.spacing.floatingIconSize)
-        ) {
-            Box(contentAlignment = Alignment.Center) {
-                Icon(
-                    painter = painterResource(R.drawable.ic_image_outlined),
-                    contentDescription = stringResource(R.string.apex_showcase_change_button),
-                    tint = Color.White,
-                    modifier = Modifier.size(MaterialTheme.spacing.iconSm)
-                )
-            }
         }
     }
 }
 
-@Composable
-private fun ShowcaseCropEditorDialog(
-    painter: AsyncImagePainter,
-    initialScale: Float,
-    initialOffsetX: Float,
-    initialOffsetY: Float,
-    initialFitMode: Boolean,
-    onDismiss: () -> Unit,
-    onChangePhoto: () -> Unit,
-    onClearPhoto: () -> Unit,
-    onHideWidget: () -> Unit,
-    onSave: (scale: Float, offsetX: Float, offsetY: Float, fitMode: Boolean) -> Unit,
-) {
-    var scale by remember { mutableFloatStateOf(initialScale.coerceIn(SHOWCASE_MIN_SCALE, SHOWCASE_MAX_SCALE)) }
-    var offsetX by remember { mutableFloatStateOf(initialOffsetX) }
-    var offsetY by remember { mutableFloatStateOf(initialOffsetY) }
-    var fitMode by remember { mutableStateOf(initialFitMode) }
-    var frameSize by remember { mutableStateOf(IntSize.Zero) }
-    val subSurfaceColor = liquidGlassContainerColor(
-        baseColor = MaterialTheme.colorScheme.surfaceContainerLow,
-        isSubSurface = true
-    )
-    val recessedBorder = rememberRecessedGlassBorder()
-
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = {
-            Text(
-                text = stringResource(R.string.apex_showcase_editor_title),
-                style = MaterialTheme.typography.titleMedium
-            )
-        },
-        text = {
-            Column(
-                modifier = Modifier.fillMaxWidth(),
-                verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.md)
-            ) {
-                Text(
-                    text = stringResource(R.string.apex_showcase_editor_hint),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-
-                Surface(
-                    shape = MaterialTheme.shapes.large,
-                    color = subSurfaceColor,
-                    border = recessedBorder,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(MaterialTheme.spacing.showcaseEditorHeight)
-                        .clip(MaterialTheme.shapes.large)
-                ) {
-                    Box(
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .clip(MaterialTheme.shapes.large)
-                            .onSizeChanged { frameSize = it }
-                            .pointerInput(fitMode) {
-                                if (!fitMode) {
-                                    detectTransformGestures { _, pan, zoom, _ ->
-                                        val nextScale = (scale * zoom).coerceIn(SHOWCASE_MIN_SCALE, SHOWCASE_MAX_SCALE)
-                                        val maxNorm = SHOWCASE_BASE_PAN_LIMIT + (nextScale - 1f) / 2f
-                                        val w = frameSize.width.coerceAtLeast(1).toFloat()
-                                        val h = frameSize.height.coerceAtLeast(1).toFloat()
-                                        scale = nextScale
-                                        offsetX = (offsetX + pan.x / w).coerceIn(-maxNorm, maxNorm)
-                                        offsetY = (offsetY + pan.y / h).coerceIn(-maxNorm, maxNorm)
-                                    }
-                                }
-                            }
-                    ) {
-                        val appliedScale = if (fitMode) 1f else scale
-                        val tx = if (fitMode) 0f else offsetX * frameSize.width
-                        val ty = if (fitMode) 0f else offsetY * frameSize.height
-                        Image(
-                            painter = painter,
-                            contentDescription = null,
-                            contentScale = if (fitMode) ContentScale.Fit else ContentScale.Crop,
-                            modifier = Modifier
-                                .fillMaxSize()
-                                .graphicsLayer {
-                                    scaleX = appliedScale
-                                    scaleY = appliedScale
-                                    translationX = tx
-                                    translationY = ty
-                                }
-                        )
-                        if (!fitMode) {
-                            val gridColor = Color.White.copy(alpha = LiquidGlassTokens.CROP_GRID_ALPHA)
-                            Canvas(modifier = Modifier.fillMaxSize()) {
-                                val thirdW = size.width / GRID_DIVISIONS
-                                val thirdH = size.height / GRID_DIVISIONS
-                                drawLine(gridColor, Offset(thirdW, 0f), Offset(thirdW, size.height))
-                                drawLine(gridColor, Offset(thirdW * 2f, 0f), Offset(thirdW * 2f, size.height))
-                                drawLine(gridColor, Offset(0f, thirdH), Offset(size.width, thirdH))
-                                drawLine(gridColor, Offset(0f, thirdH * 2f), Offset(size.width, thirdH * 2f))
-                            }
-                        }
-                    }
-                }
-
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.sm)
-                ) {
-                    Surface(
-                        onClick = { fitMode = false },
-                        shape = MaterialTheme.shapes.small,
-                        color = if (!fitMode) MaterialTheme.colorScheme.primary.copy(
-                            alpha = LiquidGlassTokens.SELECTED_PILL_ALPHA_DARK
-                        ) else subSurfaceColor,
-                        border = recessedBorder,
-                        modifier = Modifier
-                            .weight(HALF_ROW_WEIGHT)
-                            .height(MaterialTheme.spacing.headerChipHeight)
-                    ) {
-                        Box(contentAlignment = Alignment.Center) {
-                            Text(
-                                text = stringResource(R.string.apex_showcase_mode_crop),
-                                style = MaterialTheme.typography.labelMedium,
-                                color = if (!fitMode) {
-                                    MaterialTheme.colorScheme.primary
-                                } else {
-                                    MaterialTheme.colorScheme.onSurface
-                                }
-                            )
-                        }
-                    }
-                    Surface(
-                        onClick = {
-                            fitMode = true
-                            scale = 1f
-                            offsetX = 0f
-                            offsetY = 0f
-                        },
-                        shape = MaterialTheme.shapes.small,
-                        color = if (fitMode) MaterialTheme.colorScheme.primary.copy(
-                            alpha = LiquidGlassTokens.SELECTED_PILL_ALPHA_DARK
-                        ) else subSurfaceColor,
-                        border = recessedBorder,
-                        modifier = Modifier
-                            .weight(HALF_ROW_WEIGHT)
-                            .height(MaterialTheme.spacing.headerChipHeight)
-                    ) {
-                        Box(contentAlignment = Alignment.Center) {
-                            Text(
-                                text = stringResource(R.string.apex_showcase_mode_fit),
-                                style = MaterialTheme.typography.labelMedium,
-                                color = if (fitMode) {
-                                    MaterialTheme.colorScheme.primary
-                                } else {
-                                    MaterialTheme.colorScheme.onSurface
-                                }
-                            )
-                        }
-                    }
-                }
-
-                if (!fitMode) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.sm)
-                    ) {
-                        Text(
-                            text = stringResource(R.string.apex_showcase_zoom_label),
-                            style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                        Slider(
-                            value = scale,
-                            onValueChange = { next ->
-                                scale = next
-                                val maxNorm = SHOWCASE_BASE_PAN_LIMIT + (next - 1f) / 2f
-                                offsetX = offsetX.coerceIn(-maxNorm, maxNorm)
-                                offsetY = offsetY.coerceIn(-maxNorm, maxNorm)
-                            },
-                            valueRange = SHOWCASE_MIN_SCALE..SHOWCASE_MAX_SCALE,
-                            modifier = Modifier.weight(HALF_ROW_WEIGHT)
-                        )
-                    }
-                }
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.xs)
-                ) {
-                    TextButton(
-                        onClick = onChangePhoto,
-                        modifier = Modifier.weight(HALF_ROW_WEIGHT)
-                    ) {
-                        Text(text = stringResource(R.string.apex_showcase_change_button))
-                    }
-                    TextButton(
-                        onClick = onClearPhoto,
-                        modifier = Modifier.weight(HALF_ROW_WEIGHT)
-                    ) {
-                        Text(
-                            text = stringResource(R.string.apex_showcase_clear_button),
-                            color = MaterialTheme.colorScheme.error
-                        )
-                    }
-                    TextButton(
-                        onClick = onHideWidget,
-                        modifier = Modifier.weight(HALF_ROW_WEIGHT)
-                    ) {
-                        Text(text = stringResource(R.string.settings_launcher_home_right_widget_hidden))
-                    }
-                }
-            }
-        },
-        confirmButton = {
-            TextButton(onClick = { onSave(scale, offsetX, offsetY, fitMode) }) {
-                Text(text = stringResource(R.string.generic_confirm))
-            }
-        },
-        dismissButton = {
-            Row(horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.xs)) {
-                TextButton(
-                    onClick = {
-                        scale = 1f
-                        offsetX = 0f
-                        offsetY = 0f
-                        fitMode = false
-                    }
-                ) {
-                    Text(text = stringResource(R.string.generic_reset))
-                }
-                TextButton(onClick = onDismiss) {
-                    Text(text = stringResource(R.string.generic_cancel))
-                }
-            }
-        }
-    )
-}
-
 private const val HALF_ROW_WEIGHT = 1f
-private const val SHOWCASE_MIN_SCALE = 1f
-private const val SHOWCASE_MAX_SCALE = 4f
-private const val SHOWCASE_BASE_PAN_LIMIT = 0.5f
-private const val GRID_DIVISIONS = 3f
