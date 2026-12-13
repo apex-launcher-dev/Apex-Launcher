@@ -28,6 +28,7 @@ import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.slideOutVertically
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -44,7 +45,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
@@ -78,7 +78,6 @@ import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -104,7 +103,7 @@ import com.movtery.zalithlauncher.ui.components.CardTitleLayout
 import com.movtery.zalithlauncher.ui.components.TextRailItem
 import com.movtery.zalithlauncher.ui.components.liquidGlassAmbientBackdrop
 import com.movtery.zalithlauncher.ui.components.liquidGlassContainerColor
-import com.movtery.zalithlauncher.ui.components.rememberRecessedGlassBorder
+import com.movtery.zalithlauncher.ui.components.liquidGlassSurface
 import com.movtery.zalithlauncher.ui.guide.sendStartGuideOnce
 import com.movtery.zalithlauncher.ui.screens.BackStackNavKey
 import com.movtery.zalithlauncher.ui.screens.NavStateHost
@@ -246,7 +245,18 @@ fun MainScreen(
                     }
                 }
             },
-            useTransparentContainer = true
+            useTransparentContainer = true,
+            railHeader = {
+                ShellGoogleAccountButton(
+                    profileState = profileState,
+                    onClick = {
+                        screenBackStackModel.mainScreen.removeAndNavigateTo(
+                            removes = screenBackStackModel.clearBeforeNavKeys,
+                            screenKey = NormalNavKey.AccountManager(FirstLoginMenu.NONE)
+                        )
+                    }
+                )
+            }
         ) {
             Column(
                 modifier = Modifier
@@ -265,16 +275,9 @@ fun MainScreen(
                     inLauncherScreen = inLauncherScreen,
                     taskRunning = taskRunning,
                     isTasksExpanded = isTaskMenuExpanded,
-                    profileState = profileState,
                     contentColor = onBackgroundColor(),
                     onScreenBack = {
                         screenBackStackModel.mainScreen.backStack.removeFirstOrNull()
-                    },
-                    toAccountScreen = {
-                        screenBackStackModel.mainScreen.removeAndNavigateTo(
-                            removes = screenBackStackModel.clearBeforeNavKeys,
-                            screenKey = NormalNavKey.AccountManager(FirstLoginMenu.NONE)
-                        )
                     },
                     toSettingsScreen = {
                         screenBackStackModel.mainScreen.removeAndNavigateTo(
@@ -349,11 +352,9 @@ private fun <E: TitledNavKey> TopBar(
     inLauncherScreen: Boolean,
     taskRunning: Boolean,
     isTasksExpanded: Boolean,
-    profileState: ApexProfileState,
     modifier: Modifier = Modifier,
     contentColor: Color,
     onScreenBack: () -> Unit,
-    toAccountScreen: () -> Unit,
     toSettingsScreen: () -> Unit,
     toDownloadScreen: () -> Unit,
     toMultiplayerScreen: () -> Unit,
@@ -446,11 +447,6 @@ private fun <E: TitledNavKey> TopBar(
                                 softWrap = softWarp,
                                 maxLines = maxLines
                             )
-                            Spacer(modifier = Modifier.width(6.dp))
-                            TopBarGoogleAccountChip(
-                                profileState = profileState,
-                                onClick = toAccountScreen
-                            )
                         }
                     } else {
                         FestivalTitleText(
@@ -521,13 +517,14 @@ private fun <E: TitledNavKey> TopBar(
 }
 
 @Composable
-private fun TopBarGoogleAccountChip(
+private fun ShellGoogleAccountButton(
     profileState: ApexProfileState,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val context = LocalContext.current
-    val avatarSizePx = with(LocalDensity.current) { 20.dp.roundToPx().coerceAtLeast(1) }
+    val avatarSize = 52.dp
+    val avatarSizePx = with(LocalDensity.current) { avatarSize.roundToPx().coerceAtLeast(1) }
     val googleProfile = profileState.googleProfile
     val photoUrl = googleProfile?.photoUrl?.takeIf { it.isNotBlank() }
     val photoPainter = if (photoUrl != null) {
@@ -543,54 +540,54 @@ private fun TopBarGoogleAccountChip(
         null
     }
     val photoState = photoPainter?.state?.collectAsStateWithLifecycle()?.value
-    val chipSurfaceColor = liquidGlassContainerColor(
-        baseColor = MaterialTheme.colorScheme.surfaceContainerLow,
-        isSubSurface = true
+    val shellColor = liquidGlassContainerColor(
+        baseColor = MaterialTheme.colorScheme.surfaceContainer,
+        isShell = true
     )
 
     Surface(
         onClick = onClick,
         shape = CircleShape,
-        color = chipSurfaceColor,
-        border = rememberRecessedGlassBorder(),
-        modifier = modifier.height(26.dp)
-    ) {
-        Row(
-            modifier = Modifier.padding(start = 3.dp, end = 10.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(6.dp)
-        ) {
-            Box(
-                modifier = Modifier
-                    .size(20.dp)
-                    .clip(CircleShape)
-                    .background(MaterialTheme.colorScheme.surfaceContainerHigh),
-                contentAlignment = Alignment.Center
-            ) {
-                if (photoPainter != null && photoState is AsyncImagePainter.State.Success) {
-                    Image(
-                        painter = photoPainter,
-                        contentDescription = null,
-                        contentScale = ContentScale.Crop,
-                        modifier = Modifier.fillMaxSize()
-                    )
-                } else {
-                    Icon(
-                        painter = painterResource(R.drawable.ic_person_filled),
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.size(14.dp)
-                    )
-                }
-            }
-            Text(
-                text = googleProfile?.displayName ?: stringResource(R.string.apex_profile_google_chip_guest),
-                style = MaterialTheme.typography.labelMedium,
-                color = MaterialTheme.colorScheme.onSurface,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.widthIn(max = 140.dp)
+        color = Color.Transparent,
+        border = BorderStroke(
+            width = 1.5.dp,
+            color = MaterialTheme.colorScheme.primary.copy(alpha = 0.72f)
+        ),
+        modifier = modifier
+            .size(avatarSize)
+            .liquidGlassSurface(
+                shape = CircleShape,
+                containerColor = shellColor,
+                accentGlowColor = MaterialTheme.colorScheme.primary.copy(
+                    alpha = LiquidGlassTokens.PILL_GLOW_ALPHA
+                ),
+                withElevation = true,
+                elevationDp = LiquidGlassTokens.ShellDepthElevation
             )
+    ) {
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(3.dp)
+                .clip(CircleShape)
+                .background(MaterialTheme.colorScheme.surfaceContainerHigh),
+            contentAlignment = Alignment.Center
+        ) {
+            if (photoPainter != null && photoState is AsyncImagePainter.State.Success) {
+                Image(
+                    painter = photoPainter,
+                    contentDescription = googleProfile?.displayName,
+                    contentScale = ContentScale.Crop,
+                    modifier = Modifier.fillMaxSize()
+                )
+            } else {
+                Icon(
+                    painter = painterResource(R.drawable.ic_person_filled),
+                    contentDescription = stringResource(R.string.apex_profile_google_chip_guest),
+                    tint = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.size(26.dp)
+                )
+            }
         }
     }
 }

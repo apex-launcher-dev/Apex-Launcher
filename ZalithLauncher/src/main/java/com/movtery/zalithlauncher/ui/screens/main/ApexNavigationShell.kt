@@ -110,6 +110,7 @@ fun ApexNavigationShell(
     onSelectDestination: (ApexPrimaryDestination) -> Unit,
     modifier: Modifier = Modifier,
     useTransparentContainer: Boolean = false,
+    railHeader: (@Composable () -> Unit)? = null,
     content: @Composable () -> Unit
 ) {
     val containerColor = if (useTransparentContainer) {
@@ -144,7 +145,7 @@ fun ApexNavigationShell(
     Box(modifier = modifier.fillMaxSize()) {
         if (useRail) {
             Row(modifier = Modifier.fillMaxSize()) {
-                Surface(
+                Column(
                     modifier = Modifier
                         .padding(
                             start = MaterialTheme.spacing.sm,
@@ -153,27 +154,37 @@ fun ApexNavigationShell(
                         )
                         .width(MaterialTheme.spacing.navRailWidth)
                         .fillMaxHeight()
-                        .liquidGlassSurface(
-                            shape = railShape,
-                            containerColor = railContainerColor,
-                            accentGlowColor = MaterialTheme.colorScheme.primary.copy(
-                                alpha = LiquidGlassTokens.PILL_GLOW_ALPHA
-                            ),
-                            withElevation = true,
-                            elevationDp = LiquidGlassTokens.ShellDepthElevation
-                        ),
-                    shape = railShape,
-                    color = Color.Transparent,
-                    contentColor = MaterialTheme.colorScheme.onSurface
+                        .windowInsetsPadding(WindowInsets.systemBars.only(WindowInsetsSides.Vertical)),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.sm)
                 ) {
-                    Column(
+                    if (railHeader != null) {
+                        railHeader()
+                    }
+                    Surface(
                         modifier = Modifier
-                            .fillMaxSize()
-                            .windowInsetsPadding(WindowInsets.systemBars.only(WindowInsetsSides.Vertical))
-                            .padding(vertical = MaterialTheme.spacing.md, horizontal = MaterialTheme.spacing.xs),
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.SpaceEvenly
+                            .fillMaxWidth()
+                            .weight(1f)
+                            .liquidGlassSurface(
+                                shape = railShape,
+                                containerColor = railContainerColor,
+                                accentGlowColor = MaterialTheme.colorScheme.primary.copy(
+                                    alpha = LiquidGlassTokens.PILL_GLOW_ALPHA
+                                ),
+                                withElevation = true,
+                                elevationDp = LiquidGlassTokens.ShellDepthElevation
+                            ),
+                        shape = railShape,
+                        color = Color.Transparent,
+                        contentColor = MaterialTheme.colorScheme.onSurface
                     ) {
+                        Column(
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .padding(vertical = MaterialTheme.spacing.sm, horizontal = MaterialTheme.spacing.xs),
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.SpaceEvenly
+                        ) {
                         ApexPrimaryDestination.entries.forEach { destination ->
                             val isSelected = selectedDestination == destination
                             val label = stringResource(destination.labelRes)
@@ -239,6 +250,7 @@ fun ApexNavigationShell(
                                     overflow = TextOverflow.Ellipsis
                                 )
                             }
+                        }
                         }
                     }
                 }
