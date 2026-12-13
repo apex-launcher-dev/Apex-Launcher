@@ -272,7 +272,7 @@ fun MainScreen(
                     toAccountScreen = {
                         screenBackStackModel.mainScreen.removeAndNavigateTo(
                             removes = screenBackStackModel.clearBeforeNavKeys,
-                            screenKey = NormalNavKey.AccountManage
+                            screenKey = NormalNavKey.AccountManager
                         )
                     },
                     toSettingsScreen = {
