@@ -168,7 +168,7 @@ class ContentManagerTest {
 
         assertEquals(3, manager.allItems.value.size)
         //按文件名忽略大小写升序
-        assertEquals(listOf("alpha.jar", "Beta.jar", "Charlie.jar"), manager.filteredNames())
+        manager.awaitFilteredNames(listOf("alpha.jar", "Beta.jar", "Charlie.jar"))
     }
 
     @Test
@@ -214,7 +214,7 @@ class ContentManagerTest {
         withTimeout(TIMEOUT) {
             manager.filteredItems.first { it != null && it.isEmpty() }
         }
-        assertEquals(emptyList<String>(), manager.filteredNames())
+        manager.awaitFilteredNames(emptyList())
     }
 
     @Test
@@ -283,7 +283,7 @@ class ContentManagerTest {
         //文件被删除，列表局部移除，加载状态全程保持 None
         assertFalse(a.exists())
         assertEquals(setOf("b.jar", "c.jar"), manager.allItems.value.map { it.file.name }.toSet())
-        assertEquals(listOf("b.jar", "c.jar"), manager.filteredNames())
+        manager.awaitFilteredNames(listOf("b.jar", "c.jar"))
         assertTrue(manager.selected.value.isEmpty())
         assertEquals(LoadingState.None, manager.loadingState.value)
     }
@@ -300,7 +300,7 @@ class ContentManagerTest {
         assertFalse(manager.delete(target))
 
         assertEquals(1, manager.allItems.value.size)
-        assertEquals(listOf("a.jar"), manager.filteredNames())
+        manager.awaitFilteredNames(listOf("a.jar"))
         assertEquals(LoadingState.None, manager.loadingState.value)
     }
 
