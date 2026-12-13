@@ -225,7 +225,7 @@ object DriverPluginManager: ApkPluginManager() {
                     appName = "JimVulkan",
                     appVersion = "Mesa 27.0.0-devel-r10",
                     name = "PanVK Mali (Mesa 27.0.0)",
-                    summary = "Built-in • Mali Bifrost/Valhall/5th-Gen (API 31+) • Vulkan 1.3.363",
+                    summary = "Built-in • Mali Bifrost/Valhall/5th-Gen (API 31+) • Vulkan 1.4",
                     path = nativeLibDir,
                     isLauncher = true,
                     libraryName = DEFAULT_PANVK_DRIVER_LIB,

@@ -181,7 +181,7 @@ class VulkanCheckerViewModel: ViewModel() {
     }
 
     private fun useCustomDriver(request: VulkanCheckRequest, driver: Driver): Boolean {
-        return !driver.isLauncher && request.useCustomDriver
+        return shouldUseCustomVulkanDriver(request.useCustomDriver, driver)
     }
 
     private suspend fun doCheck(useCustomDriver: Boolean, driver: Driver): VulkanCapabilities? {
@@ -228,3 +228,8 @@ class VulkanCheckerViewModel: ViewModel() {
         }
     }
 }
+
+internal fun shouldUseCustomVulkanDriver(
+    requestUseCustomDriver: Boolean,
+    driver: Driver,
+): Boolean = requestUseCustomDriver && (!driver.isLauncher || driver.isPanvk)

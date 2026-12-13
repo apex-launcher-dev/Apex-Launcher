@@ -163,9 +163,12 @@ void* loadCustomVulkan(const char* driver_lib, const char* native_dir, const cha
     }
 
     const char* target_driver = (driver_lib && *driver_lib) ? driver_lib : DEFAULT_DRIVER_LIB;
-    if (gpu_family && strcmp(gpu_family, "mali") == 0 && android_get_device_api_level() < 31) {
-        setDriverError("Mali PanVK requires Android API 31+ (current=%d)", android_get_device_api_level());
-        return NULL;
+    if ((gpu_family && strcmp(gpu_family, "mali") == 0) || containsIgnoreCase(target_driver, "panfrost")) {
+        if (android_get_device_api_level() < 31) {
+            setDriverError("Mali PanVK requires Android API 31+ (current=%d)", android_get_device_api_level());
+            return NULL;
+        }
+        setenv("PAN_I_WANT_A_BROKEN_VULKAN_DRIVER", "1", 1);
     }
     if (!dirContainsFile(native_dir, target_driver)) {
         setDriverError("driver library '%s' not found in search path", target_driver);

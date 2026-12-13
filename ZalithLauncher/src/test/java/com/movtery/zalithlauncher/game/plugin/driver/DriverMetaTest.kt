@@ -1,6 +1,7 @@
 package com.movtery.zalithlauncher.game.plugin.driver
 
 import com.movtery.zalithlauncher.utils.device.parseGpuInfo
+import com.movtery.zalithlauncher.viewmodel.shouldUseCustomVulkanDriver
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -135,5 +136,33 @@ class DriverMetaTest {
         assertFalse(DriverPluginManager.isCompatibleWithDevice(panvkDriver, gpuInfo = midgard, sdkInt = 34))
         assertFalse(DriverPluginManager.isCompatibleWithDevice(panvkDriver, gpuInfo = valhall, sdkInt = 30))
         assertTrue(DriverPluginManager.isCompatibleWithDevice(panvkDriver, gpuInfo = valhall, sdkInt = 34))
+    }
+
+    @Test
+    fun builtInPanvkEnabledInVulkanCheckerWhenCustomDriverAllowed() {
+        val builtInPanvk = Driver(
+            id = DEFAULT_PANVK_DRIVER_ID,
+            appName = "JimVulkan",
+            appVersion = "Mesa 27.0.0-devel-r10",
+            name = "PanVK Mali (Mesa 27.0.0)",
+            path = "/data/app/lib/arm64",
+            isLauncher = true,
+            libraryName = DEFAULT_PANVK_DRIVER_LIB,
+            gpu = DriverGpu.MALI,
+        )
+        val builtInTurnip = Driver(
+            id = "default turnip",
+            appName = "",
+            appVersion = "",
+            name = "Turnip 24.3.4",
+            path = "/data/app/lib/arm64",
+            isLauncher = true,
+            libraryName = DEFAULT_DRIVER_LIB,
+            gpu = DriverGpu.ADRENO,
+        )
+
+        assertTrue(shouldUseCustomVulkanDriver(requestUseCustomDriver = true, driver = builtInPanvk))
+        assertFalse(shouldUseCustomVulkanDriver(requestUseCustomDriver = false, driver = builtInPanvk))
+        assertFalse(shouldUseCustomVulkanDriver(requestUseCustomDriver = true, driver = builtInTurnip))
     }
 }

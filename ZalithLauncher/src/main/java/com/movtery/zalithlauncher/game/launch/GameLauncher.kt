@@ -214,10 +214,14 @@ class GameLauncher(
             com.movtery.zalithlauncher.game.plugin.driver.DEFAULT_DRIVER_LIB
         }
         envMap["DRIVER_GPU"] = selectedDriver.gpu.id
-        if (!selectedDriver.isLauncher && selectedDriver.libraryName.isNotBlank()) {
+        val preferSystemDriver = version.isZinkPreferSystemDriverEnabled()
+        if (selectedDriver.libraryName.isNotBlank() && (!selectedDriver.isLauncher || selectedDriver.isPanvk)) {
             envMap["CUSTOM_VULKAN_DRIVER_LIB"] = selectedDriver.libraryName
         }
-        envMap["POJAV_ZINK_PREFER_SYSTEM_DRIVER"] = if (version.isZinkPreferSystemDriverEnabled()) "1" else "0"
+        if (selectedDriver.isPanvk && !preferSystemDriver) {
+            envMap["PAN_I_WANT_A_BROKEN_VULKAN_DRIVER"] = "1"
+        }
+        envMap["POJAV_ZINK_PREFER_SYSTEM_DRIVER"] = if (preferSystemDriver) "1" else "0"
 
         checkAndUsedJSPH(envMap, runtime)
         version.getVersionInfo()?.loaderInfos?.forEach { info ->

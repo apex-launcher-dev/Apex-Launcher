@@ -90,6 +90,10 @@ Java_com_movtery_zalithlauncher_utils_device_VulkanChecker_nativeCheckVulkan(
     int customDriver = 0;
     if (jUseCustomDriver == JNI_TRUE && nativeDir && cacheDir) {
 #ifdef CUSTOM_VKDRIVER_POSSIBLE
+        if ((driverGpu && strcmp(driverGpu, "mali") == 0) ||
+            (driverLib && strstr(driverLib, "panfrost") != NULL)) {
+            setenv("PAN_I_WANT_A_BROKEN_VULKAN_DRIVER", "1", 1);
+        }
         vulkan_handle = loadCustomVulkan(driverLib, nativeDir, cacheDir, driverGpu);
         customDriver = vulkan_handle != NULL;
 #endif
