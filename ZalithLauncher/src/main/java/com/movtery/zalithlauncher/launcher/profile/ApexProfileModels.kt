@@ -50,6 +50,8 @@ data class ApexProfileState(
     val customAvatarVersion: Long = 0L,
     val customHeroPath: String? = null,
     val customHeroVersion: Long = 0L,
+    val customShowcasePath: String? = null,
+    val customShowcaseVersion: Long = 0L,
     val isSigningIn: Boolean = false,
     val lastError: String? = null
 ) {

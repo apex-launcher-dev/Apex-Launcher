@@ -3418,4 +3418,9 @@
     <string name="settings_launcher_home_system_monitor_summary">Show live used RAM and CPU load card on Home</string>
     <string name="settings_launcher_home_media_player_title">Home now playing card</string>
     <string name="settings_launcher_home_media_player_summary">Show active music player controls on Home</string>
+    <string name="apex_showcase_title">Custom Photo</string>
+    <string name="apex_showcase_empty_hint">Tap to pick any photo or artwork for your Home screen</string>
+    <string name="apex_showcase_pick_button">Choose Photo</string>
+    <string name="apex_showcase_change_button">Change</string>
+    <string name="apex_showcase_fit_toggle">Fit / Crop</string>
 </resources>

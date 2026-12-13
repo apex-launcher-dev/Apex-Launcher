@@ -146,14 +146,6 @@ fun ApexHomeOverview(
         }
     }
 
-    var selectedNewsItem by remember { mutableStateOf<NewsItem?>(null) }
-
-    DiscordNewsDetailSheet(
-        item = selectedNewsItem,
-        onDismiss = { selectedNewsItem = null },
-        onOpenLink = onOpenLink
-    )
-
     val configuration = LocalConfiguration.current
     val isWide = Dp(configuration.screenWidthDp.toFloat()) >= MaterialTheme.spacing.compactBreakpoint
     val isCompactHeight = Dp(configuration.screenHeightDp.toFloat()) < MaterialTheme.spacing.compactHeightBreakpoint
@@ -198,11 +190,8 @@ fun ApexHomeOverview(
                             .fillMaxHeight()
                     )
 
-                    DiscordNewsCard(
-                        uiState = newsState,
-                        onRefresh = onRefreshNews,
-                        onSelectItem = { selectedNewsItem = it },
-                        onOpenLink = onOpenLink,
+                    CustomShowcaseCard(
+                        profileState = profileState,
                         compactMode = isCompactHeight,
                         modifier = Modifier
                             .weight(HALF_ROW_WEIGHT)
@@ -262,11 +251,8 @@ fun ApexHomeOverview(
                 if (showMedia) {
                     NowPlayingMediaCard(compactMode = isCompactHeight)
                 }
-                DiscordNewsCard(
-                    uiState = newsState,
-                    onRefresh = onRefreshNews,
-                    onSelectItem = { selectedNewsItem = it },
-                    onOpenLink = onOpenLink,
+                CustomShowcaseCard(
+                    profileState = profileState,
                     compactMode = isCompactHeight
                 )
             }
@@ -1026,22 +1012,43 @@ private fun NowPlayingMediaCard(
                     )
                 }
 
-                if (!media.hasListenerPermission) {
+                val statusBadge = media.playerDisplayName
+                    ?: if (media.isPlaying) {
+                        stringResource(R.string.apex_media_playing_status)
+                    } else if (media.hasTrackMetadata) {
+                        stringResource(R.string.apex_media_paused_status)
+                    } else {
+                        null
+                    }
+                statusBadge?.let { badgeText ->
                     Surface(
                         shape = MaterialTheme.shapes.small,
-                        color = subSurfaceColor,
-                        contentColor = MaterialTheme.colorScheme.onSurface,
-                        border = rememberRecessedGlassBorder(),
-                        modifier = Modifier.clickable {
-                            runCatching {
-                                context.startActivity(monitor.buildNotificationAccessIntent())
+                        color = if (media.isPlaying) {
+                            MaterialTheme.colorScheme.primaryContainer
+                        } else {
+                            subSurfaceColor
+                        },
+                        border = recessedBorder,
+                        modifier = Modifier.then(
+                            if (media.packageName != null) {
+                                Modifier.clickable {
+                                    monitor.buildOpenPlayerIntent(media.packageName)?.let { intent ->
+                                        runCatching { context.startActivity(intent) }
+                                    }
+                                }
+                            } else {
+                                Modifier
                             }
-                        }
+                        )
                     ) {
                         Text(
-                            text = stringResource(R.string.apex_media_connect_button),
+                            text = badgeText,
                             style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.onSurface,
+                            color = if (media.isPlaying) {
+                                MaterialTheme.colorScheme.onPrimaryContainer
+                            } else {
+                                MaterialTheme.colorScheme.onSurfaceVariant
+                            },
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
                             modifier = Modifier.padding(
@@ -1049,53 +1056,6 @@ private fun NowPlayingMediaCard(
                                 vertical = MaterialTheme.spacing.xs
                             )
                         )
-                    }
-                } else {
-                    val statusBadge = media.playerDisplayName
-                        ?: if (media.isPlaying) {
-                            stringResource(R.string.apex_media_playing_status)
-                        } else if (media.hasTrackMetadata) {
-                            stringResource(R.string.apex_media_paused_status)
-                        } else {
-                            null
-                        }
-                    statusBadge?.let { badgeText ->
-                        Surface(
-                            shape = MaterialTheme.shapes.small,
-                            color = if (media.isPlaying) {
-                                MaterialTheme.colorScheme.primaryContainer
-                            } else {
-                                subSurfaceColor
-                            },
-                            border = recessedBorder,
-                            modifier = Modifier.then(
-                                if (media.packageName != null) {
-                                    Modifier.clickable {
-                                        monitor.buildOpenPlayerIntent(media.packageName)?.let { intent ->
-                                            runCatching { context.startActivity(intent) }
-                                        }
-                                    }
-                                } else {
-                                    Modifier
-                                }
-                            )
-                        ) {
-                            Text(
-                                text = badgeText,
-                                style = MaterialTheme.typography.labelSmall,
-                                color = if (media.isPlaying) {
-                                    MaterialTheme.colorScheme.onPrimaryContainer
-                                } else {
-                                    MaterialTheme.colorScheme.onSurfaceVariant
-                                },
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis,
-                                modifier = Modifier.padding(
-                                    horizontal = MaterialTheme.spacing.sm,
-                                    vertical = MaterialTheme.spacing.xs
-                                )
-                            )
-                        }
                     }
                 }
             }
@@ -1151,7 +1111,6 @@ private fun NowPlayingMediaCard(
                         val subline = when {
                             media.hasTrackMetadata -> media.artist?.takeIf { it.isNotBlank() }
                                 ?: stringResource(R.string.apex_media_unknown_artist)
-                            !media.hasListenerPermission -> stringResource(R.string.apex_media_grant_hint)
                             else -> stringResource(R.string.apex_media_idle_subtitle)
                         }
                         Text(
@@ -1197,6 +1156,213 @@ private fun NowPlayingMediaCard(
                                 tint = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                         }
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun CustomShowcaseCard(
+    profileState: ApexProfileState,
+    compactMode: Boolean,
+    modifier: Modifier = Modifier,
+) {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    var cropMode by remember { mutableStateOf(true) }
+
+    val showcasePicker = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.PickVisualMedia()
+    ) { uri ->
+        if (uri != null) {
+            scope.launch {
+                ApexProfileManager.importCustomShowcase(context, uri)
+            }
+        }
+    }
+
+    val showcaseFile = remember(profileState.customShowcasePath) {
+        profileState.customShowcasePath?.takeIf { it.isNotBlank() }?.let(::File)
+    }
+    val showcaseRequest = remember(context, showcaseFile, profileState.customShowcaseVersion) {
+        showcaseFile?.let { file ->
+            ImageRequest.Builder(context)
+                .data(file)
+                .memoryCacheKey("apex_showcase_${profileState.customShowcaseVersion}_$file")
+                .build()
+        }
+    }
+    val showcasePainter = showcaseRequest?.let { rememberAsyncImagePainter(model = it) }
+    val showcaseState = showcasePainter?.state?.collectAsState()?.value
+    val hasShowcasePhoto = showcasePainter != null && showcaseState is AsyncImagePainter.State.Success
+
+    val cardContainerColor = liquidGlassContainerColor(
+        baseColor = MaterialTheme.colorScheme.surfaceContainerHigh
+    )
+    val subSurfaceColor = liquidGlassContainerColor(
+        baseColor = MaterialTheme.colorScheme.surfaceContainerLow,
+        isSubSurface = true
+    )
+    val recessedBorder = rememberRecessedGlassBorder()
+    val outerPadding = if (compactMode) MaterialTheme.spacing.md else MaterialTheme.spacing.lg
+
+    Surface(
+        modifier = modifier
+            .fillMaxWidth()
+            .liquidGlassSurface(
+                shape = MaterialTheme.shapes.extraLarge,
+                containerColor = cardContainerColor,
+                accentGlowColor = MaterialTheme.colorScheme.primary.copy(
+                    alpha = LiquidGlassTokens.MEDIA_TINT_ALPHA
+                )
+            ),
+        shape = MaterialTheme.shapes.extraLarge,
+        color = Color.Transparent,
+        contentColor = MaterialTheme.colorScheme.onSurface
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(outerPadding),
+            verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.sm)
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween
+            ) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.sm),
+                    modifier = Modifier.weight(1f)
+                ) {
+                    Icon(
+                        painter = painterResource(R.drawable.ic_add_photo_alternate),
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.size(MaterialTheme.spacing.iconLg)
+                    )
+                    Text(
+                        text = stringResource(R.string.apex_showcase_title),
+                        style = MaterialTheme.typography.titleMedium,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                }
+
+                Row(horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.xs)) {
+                    if (profileState.customShowcasePath != null) {
+                        Surface(
+                            shape = MaterialTheme.shapes.small,
+                            color = subSurfaceColor,
+                            contentColor = MaterialTheme.colorScheme.onSurface,
+                            border = recessedBorder,
+                            modifier = Modifier.clickable { cropMode = !cropMode }
+                        ) {
+                            Text(
+                                text = stringResource(R.string.apex_showcase_fit_toggle),
+                                style = MaterialTheme.typography.labelSmall,
+                                modifier = Modifier.padding(
+                                    horizontal = MaterialTheme.spacing.sm,
+                                    vertical = MaterialTheme.spacing.xs
+                                )
+                            )
+                        }
+                        Surface(
+                            shape = MaterialTheme.shapes.small,
+                            color = subSurfaceColor,
+                            contentColor = MaterialTheme.colorScheme.onSurface,
+                            border = recessedBorder,
+                            modifier = Modifier.clickable { ApexProfileManager.clearCustomShowcase() }
+                        ) {
+                            Text(
+                                text = stringResource(R.string.apex_hero_clear),
+                                style = MaterialTheme.typography.labelSmall,
+                                modifier = Modifier.padding(
+                                    horizontal = MaterialTheme.spacing.sm,
+                                    vertical = MaterialTheme.spacing.xs
+                                )
+                            )
+                        }
+                    }
+                    Surface(
+                        shape = MaterialTheme.shapes.small,
+                        color = MaterialTheme.colorScheme.primaryContainer,
+                        contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                        border = recessedBorder,
+                        modifier = Modifier.clickable {
+                            showcasePicker.launch(
+                                PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
+                            )
+                        }
+                    ) {
+                        Text(
+                            text = stringResource(
+                                if (profileState.customShowcasePath != null) {
+                                    R.string.apex_showcase_change_button
+                                } else {
+                                    R.string.apex_showcase_pick_button
+                                }
+                            ),
+                            style = MaterialTheme.typography.labelSmall,
+                            modifier = Modifier.padding(
+                                horizontal = MaterialTheme.spacing.sm,
+                                vertical = MaterialTheme.spacing.xs
+                            )
+                        )
+                    }
+                }
+            }
+
+            Surface(
+                shape = MaterialTheme.shapes.large,
+                color = subSurfaceColor,
+                border = recessedBorder,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .weight(1f, fill = false)
+                    .heightIn(min = if (compactMode) 136.dp else 176.dp, max = 260.dp)
+                    .clickable {
+                        if (hasShowcasePhoto) {
+                            cropMode = !cropMode
+                        } else {
+                            showcasePicker.launch(
+                                PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
+                            )
+                        }
+                    }
+            ) {
+                if (hasShowcasePhoto && showcasePainter != null) {
+                    Image(
+                        painter = showcasePainter,
+                        contentDescription = stringResource(R.string.apex_showcase_title),
+                        contentScale = if (cropMode) ContentScale.Crop else ContentScale.Fit,
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .clip(MaterialTheme.shapes.large)
+                    )
+                } else {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .padding(MaterialTheme.spacing.lg),
+                        verticalArrangement = Arrangement.Center,
+                        horizontalAlignment = Alignment.CenterHorizontally
+                    ) {
+                        Icon(
+                            painter = painterResource(R.drawable.ic_add_photo_alternate),
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.size(MaterialTheme.spacing.iconLg)
+                        )
+                        Spacer(modifier = Modifier.height(MaterialTheme.spacing.sm))
+                        Text(
+                            text = stringResource(R.string.apex_showcase_empty_hint),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
                     }
                 }
             }

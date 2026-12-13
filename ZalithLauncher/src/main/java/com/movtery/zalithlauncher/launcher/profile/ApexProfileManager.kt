@@ -48,6 +48,7 @@ object ApexProfileManager {
     private const val KEY_GOOGLE_PROFILE = "google_profile_json"
     private const val KEY_CUSTOM_VERSION = "custom_avatar_version"
     private const val KEY_CUSTOM_HERO_VERSION = "custom_hero_version"
+    private const val KEY_CUSTOM_SHOWCASE_VERSION = "custom_showcase_version"
     private const val MAX_AVATAR_DIMENSION_PX = 512
     private const val MAX_HERO_DIMENSION_PX = 1280
 
@@ -66,6 +67,9 @@ object ApexProfileManager {
 
     private fun customHeroFile(): File =
         File(PathManager.DIR_FILES_PRIVATE, "custom_hero.png")
+
+    private fun customShowcaseFile(): File =
+        File(PathManager.DIR_FILES_PRIVATE, "custom_showcase.png")
 
     /**
      * Loads persisted avatar preference and Google profile summary into [state].
@@ -90,6 +94,9 @@ object ApexProfileManager {
             val heroFile = customHeroFile()
             val customHeroPath = heroFile.takeIf { it.isFile && it.length() > 0L }?.absolutePath
             val customHeroVersion = prefs.decodeLong(KEY_CUSTOM_HERO_VERSION, 0L)
+            val showcaseFile = customShowcaseFile()
+            val customShowcasePath = showcaseFile.takeIf { it.isFile && it.length() > 0L }?.absolutePath
+            val customShowcaseVersion = prefs.decodeLong(KEY_CUSTOM_SHOWCASE_VERSION, 0L)
 
             val resolvedSource = when (savedSource) {
                 AvatarSource.GOOGLE_ACCOUNT ->
@@ -105,7 +112,9 @@ object ApexProfileManager {
                 customAvatarPath = customPath,
                 customAvatarVersion = customVersion,
                 customHeroPath = customHeroPath,
-                customHeroVersion = customHeroVersion
+                customHeroVersion = customHeroVersion,
+                customShowcasePath = customShowcasePath,
+                customShowcaseVersion = customShowcaseVersion
             )
         }.onFailure { th ->
             Logger.warning(TAG, "Failed to restore ApexProfile state: ${th.message}")
@@ -218,6 +227,43 @@ object ApexProfileManager {
             it.copy(
                 customHeroPath = null,
                 customHeroVersion = 0L,
+                lastError = null
+            )
+        }
+    }
+
+    /**
+     * Imports a user-selected showcase card photo via Android Photo Picker, downsampling it to <= 1280px PNG.
+     */
+    suspend fun importCustomShowcase(context: Context, uri: Uri): Result<String> {
+        initialize()
+        val target = customShowcaseFile()
+        return importSampledImage(context, uri, MAX_HERO_DIMENSION_PX, target).onSuccess { version ->
+            mmkv().encode(KEY_CUSTOM_SHOWCASE_VERSION, version)
+            _state.update {
+                it.copy(
+                    customShowcasePath = target.absolutePath,
+                    customShowcaseVersion = version,
+                    lastError = null
+                )
+            }
+        }.onFailure { th ->
+            Logger.error(TAG, "Failed to import custom showcase photo", th)
+            _state.update { it.copy(lastError = th.message ?: th::class.simpleName) }
+        }.map { target.absolutePath }
+    }
+
+    /**
+     * Deletes the saved showcase card photo.
+     */
+    fun clearCustomShowcase() {
+        initialize()
+        runCatching { customShowcaseFile().delete() }
+        mmkv().removeValueForKey(KEY_CUSTOM_SHOWCASE_VERSION)
+        _state.update {
+            it.copy(
+                customShowcasePath = null,
+                customShowcaseVersion = 0L,
                 lastError = null
             )
         }
