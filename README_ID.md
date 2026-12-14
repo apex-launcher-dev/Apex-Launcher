@@ -2,15 +2,22 @@
   <img src="images/apex_logo.png" alt="Apex Launcher" width="128" />
 </p>
 
-# Apex Launcher
+# Apex Launcher (Repositori Lama / Diarsipkan)
 
-[![CI](https://github.com/apex-launcher-dev/Apex-Launcher/actions/workflows/apex-ci-layered.yml/badge.svg)](https://github.com/apex-launcher-dev/Apex-Launcher/actions/workflows/apex-ci-layered.yml)
-[![Release](https://img.shields.io/github/v/release/apex-launcher-dev/Apex-Launcher)](https://github.com/apex-launcher-dev/Apex-Launcher/releases)
-[![Downloads](https://img.shields.io/github/downloads/apex-launcher-dev/Apex-Launcher/total)](https://github.com/apex-launcher-dev/Apex-Launcher/releases)
+[![Status: Archived](https://img.shields.io/badge/Status-Archived-red.svg)](https://github.com/apex-launcher-dev/Apex-Launcher-Next)
+[![New Repo: Apex-Launcher-Next](https://img.shields.io/badge/Penerus-Apex--Launcher--Next-ff4d67)](https://github.com/apex-launcher-dev/Apex-Launcher-Next)
+[![New Releases](https://img.shields.io/github/v/release/apex-launcher-dev/Apex-Launcher-Next?include_prereleases&label=Rilis%20Baru)](https://github.com/apex-launcher-dev/Apex-Launcher-Next/releases)
 [![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](LICENSE)
-[![Website](https://img.shields.io/badge/Website-GitHub%20Pages-e03c4d)](https://apex-launcher-dev.github.io/Apex-Launcher/)
 
 [English](README.md) | [English (US)](README_EN_US.md) | [繁體中文](README_ZH_TW.md) | [Bahasa Indonesia](README_ID.md)
+
+> [!CAUTION]
+> **Repositori Diarsipkan & Website Dimatikan:** Repositori lama (`apex-launcher-dev/Apex-Launcher`) ini sudah tidak dikembangkan lagi dan situs GitHub Pages lamanya telah dinonaktifkan.
+> Pengembangan aktif, perbaikan bug, serta rilis APK terbaru telah berpindah ke repositori penerus:
+> - **Repositori Baru:** [**`apex-launcher-dev/Apex-Launcher-Next`**](https://github.com/apex-launcher-dev/Apex-Launcher-Next)
+> - **Unduh Rilis Terbaru:** [**Releases Apex-Launcher-Next**](https://github.com/apex-launcher-dev/Apex-Launcher-Next/releases)
+>
+> *Build pre-test `2.x` di repo ini (`com.apexlauncher.dev`) tidak lagi dirawat. Silakan beralih ke **Apex Launcher Next (`3.0.x`, `com.apexlauncher.next`)** yang memadukan basis UI/UX Cryogenic Liquid Glass (default Charcoal Red) dengan engine PanVK / GPU ARM Mali dan verifikasi integritas komponen.*
 
 > [!WARNING]
 > **Peringatan Sebelum Mengirim Laporan Crash:** Jika Minecraft keluar dengan **kode `0`** atau kode keluar normal lainnya (misalnya **mod incompatible**, dependensi mod kurang, konflik konfigurasi, dsb.), silakan cek `latest.log` atau tanya AI terlebih dahulu.
@@ -50,9 +57,9 @@ Membuat *Minecraft: Java Edition* di Android berjalan cepat, stabil, dan tampil 
 
 ---
 
-## Unduhan & Website Resmi
+## Unduhan & Repositori Penerus
 
-APK siap pakai dan paket runtime Java tersedia di halaman [**Releases**](https://github.com/apex-launcher-dev/Apex-Launcher/releases), serta dokumentasi lengkap & galeri screenshot tersedia di [**Website Resmi**](https://apex-launcher-dev.github.io/Apex-Launcher/).
+Arsip ini hanya menyimpan basis kode lama versi `2.x`. Untuk mendapatkan APK terbaru dan rilis aktif, silakan kunjungi [**Releases Apex-Launcher-Next**](https://github.com/apex-launcher-dev/Apex-Launcher-Next/releases). *(Website lama sudah tidak aktif.)*
 
 ---
 

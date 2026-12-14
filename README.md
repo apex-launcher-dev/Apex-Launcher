@@ -2,15 +2,22 @@
   <img src="images/apex_logo.png" alt="Apex Launcher" width="128" />
 </p>
 
-# Apex Launcher
+# Apex Launcher (Archived Legacy Repository)
 
-[![CI](https://github.com/apex-launcher-dev/Apex-Launcher/actions/workflows/apex-ci-layered.yml/badge.svg)](https://github.com/apex-launcher-dev/Apex-Launcher/actions/workflows/apex-ci-layered.yml)
-[![Release](https://img.shields.io/github/v/release/apex-launcher-dev/Apex-Launcher)](https://github.com/apex-launcher-dev/Apex-Launcher/releases)
-[![Downloads](https://img.shields.io/github/downloads/apex-launcher-dev/Apex-Launcher/total)](https://github.com/apex-launcher-dev/Apex-Launcher/releases)
+[![Status: Archived](https://img.shields.io/badge/Status-Archived-red.svg)](https://github.com/apex-launcher-dev/Apex-Launcher-Next)
+[![New Repo: Apex-Launcher-Next](https://img.shields.io/badge/Successor-Apex--Launcher--Next-ff4d67)](https://github.com/apex-launcher-dev/Apex-Launcher-Next)
+[![New Releases](https://img.shields.io/github/v/release/apex-launcher-dev/Apex-Launcher-Next?include_prereleases&label=Next%20Release)](https://github.com/apex-launcher-dev/Apex-Launcher-Next/releases)
 [![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](LICENSE)
-[![Website](https://img.shields.io/badge/Website-GitHub%20Pages-e03c4d)](https://apex-launcher-dev.github.io/Apex-Launcher/)
 
 [English](README.md) | [English (US)](README_EN_US.md) | [繁體中文](README_ZH_TW.md) | [Bahasa Indonesia](README_ID.md)
+
+> [!CAUTION]
+> **Repository Archived & Website Discontinued:** This legacy repository (`apex-launcher-dev/Apex-Launcher`) is no longer maintained, and its companion GitHub Pages site has been taken offline.
+> Active development, bug fixes, and new APK releases have moved to the successor repository:
+> - **New Repository:** [**`apex-launcher-dev/Apex-Launcher-Next`**](https://github.com/apex-launcher-dev/Apex-Launcher-Next)
+> - **Download Latest Builds:** [**Apex-Launcher-Next Releases**](https://github.com/apex-launcher-dev/Apex-Launcher-Next/releases)
+>
+> *Legacy `2.x` pre-test builds here are unmaintained (`com.apexlauncher.dev`). Please migrate to **Apex Launcher Next (`3.0.x`, `com.apexlauncher.next`)**, which pairs the Cryogenic Liquid Glass UI/UX base (Charcoal Red default) with Apex Launcher's PanVK / Mali GPU engine and component integrity verification.*
 
 > [!WARNING]
 > **Before Reporting a Crash:** If Minecraft exits with **exit code `0`** or a normal Java/mod exit (such as incompatible mods, missing dependencies, duplicate mods, or configuration errors), please inspect your `latest.log` or ask an AI assistant first.
@@ -50,9 +57,9 @@ Make *Minecraft: Java Edition* on Android fast, stable, and visually cohesive on
 
 ---
 
-## Downloads & Website
+## Downloads & Successor Project
 
-Pre-built APKs and on-demand Java runtime assets are available on [**Releases**](https://github.com/apex-launcher-dev/Apex-Launcher/releases), and full documentation + screenshots are live on the [**Official Website**](https://apex-launcher-dev.github.io/Apex-Launcher/).
+This archive holds the legacy `2.x` codebase only. For updated APKs and active releases, visit [**Apex-Launcher-Next Releases**](https://github.com/apex-launcher-dev/Apex-Launcher-Next/releases). *(The former legacy website is no longer active.)*
 
 ---
 

@@ -2,15 +2,22 @@
   <img src="images/apex_logo.png" alt="Apex Launcher" width="128" />
 </p>
 
-# Apex Launcher
+# Apex Launcher（舊版封存儲存庫）
 
-[![CI](https://github.com/apex-launcher-dev/Apex-Launcher/actions/workflows/apex-ci-layered.yml/badge.svg)](https://github.com/apex-launcher-dev/Apex-Launcher/actions/workflows/apex-ci-layered.yml)
-[![Release](https://img.shields.io/github/v/release/apex-launcher-dev/Apex-Launcher)](https://github.com/apex-launcher-dev/Apex-Launcher/releases)
-[![Downloads](https://img.shields.io/github/downloads/apex-launcher-dev/Apex-Launcher/total)](https://github.com/apex-launcher-dev/Apex-Launcher/releases)
+[![Status: Archived](https://img.shields.io/badge/Status-Archived-red.svg)](https://github.com/apex-launcher-dev/Apex-Launcher-Next)
+[![New Repo: Apex-Launcher-Next](https://img.shields.io/badge/Successor-Apex--Launcher--Next-ff4d67)](https://github.com/apex-launcher-dev/Apex-Launcher-Next)
+[![New Releases](https://img.shields.io/github/v/release/apex-launcher-dev/Apex-Launcher-Next?include_prereleases&label=Next%20Release)](https://github.com/apex-launcher-dev/Apex-Launcher-Next/releases)
 [![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](LICENSE)
-[![Website](https://img.shields.io/badge/Website-GitHub%20Pages-e03c4d)](https://apex-launcher-dev.github.io/Apex-Launcher/)
 
 [English](README.md) | [English (US)](README_EN_US.md) | [繁體中文](README_ZH_TW.md) | [Bahasa Indonesia](README_ID.md)
+
+> [!CAUTION]
+> **儲存庫已封存且舊版網站已停用：** 此舊版儲存庫（`apex-launcher-dev/Apex-Launcher`）已停止維護，舊版 GitHub Pages 網站亦已關閉。
+> 所有後續開發、錯誤修復與新版 APK 發布已移至新儲存庫：
+> - **新儲存庫：** [**`apex-launcher-dev/Apex-Launcher-Next`**](https://github.com/apex-launcher-dev/Apex-Launcher-Next)
+> - **下載最新版本：** [**Apex-Launcher-Next Releases**](https://github.com/apex-launcher-dev/Apex-Launcher-Next/releases)
+>
+> *此處舊版 `2.x`（`com.apexlauncher.dev`）測試建置不再維護，請改用 **Apex Launcher Next（`3.0.x`，`com.apexlauncher.next`）**。*
 
 > [!WARNING]
 > **回報閃退前請先閱讀：** 若遊戲以 **退出碼 `0`** 或常見的 Java／模組正常退出（例如 **模組不相容 (mod incompatible)**、缺少前置模組、設定檔衝突等）結束，請先查看 `latest.log` 或詢問 AI 協助排查。
@@ -50,9 +57,9 @@
 
 ---
 
-## 下載與官方網站
+## 下載與新儲存庫
 
-預建 APK 與隨選 Java 執行期資源發佈於 [**Releases**](https://github.com/apex-launcher-dev/Apex-Launcher/releases)，完整介紹與螢幕截圖預覽請見 [**官方網站**](https://apex-launcher-dev.github.io/Apex-Launcher/)。
+此處僅保存 `2.x` 舊版程式碼。請前往 [**Apex-Launcher-Next Releases**](https://github.com/apex-launcher-dev/Apex-Launcher-Next/releases) 下載最新 APK。*（舊版網站已停止服務。）*
 
 ---
 
